@@ -1,0 +1,1592 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="躺平职业档案：面向全国所有城市的真实岗位工作强度档案库。岗位只分有门槛与无门槛两大类，所有人可免费投稿至共享数据库，无需账号，五项指标计算综合躺平指数，50分以上正式收录。">
+<link rel="icon" href="data:,">
+<title>躺平职业档案</title>
+<style>
+  :root{
+    --bg:#07090c; --bg2:#0b0e13; --panel:#10141b; --panel2:#141a23;
+    --line:#26303d; --line2:#39465a;
+    --yellow:#ffe600; --yellow-dim:#c9b800; --cyan:#00e5ff; --cyan-dim:#0a7d8f;
+    --text:#eef2f6; --muted:#9aa7b5; --faint:#647283;
+    --green:#51ff8a; --orange:#ff9f1c; --red:#ff4d5e;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Roboto Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--text); font-family:var(--sans);
+    font-size:16px; line-height:1.55; -webkit-tap-highlight-color:transparent;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    background-image:
+      linear-gradient(rgba(0,229,255,.035) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(0,229,255,.035) 1px,transparent 1px);
+    background-size:34px 34px;
+  }
+  ::selection{background:var(--yellow);color:#000}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button[disabled]{cursor:not-allowed;opacity:.45}
+  :focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+  .mono{font-family:var(--mono)}
+  fieldset{border:0;padding:0;margin:0;min-width:0}
+
+  /* ---------- top bar ---------- */
+  .topbar{position:sticky;top:0;z-index:40;background:rgba(7,9,12,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .topbar-in{display:flex;align-items:center;gap:12px;min-height:56px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.04em;text-decoration:none;color:var(--text);min-height:44px}
+  .brand-mark{width:26px;height:26px;flex:none;background:var(--yellow);color:#000;font-family:var(--mono);font-weight:900;display:grid;place-items:center;font-size:15px;clip-path:polygon(0 0,100% 0,100% 72%,72% 100%,0 100%)}
+  .brand small{display:block;font-family:var(--mono);font-weight:400;font-size:10px;letter-spacing:.22em;color:var(--cyan)}
+  .topbar .spacer{flex:1}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font-weight:700;text-decoration:none;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);transition:background .15s,color .15s,border-color .15s}
+  .btn:hover{border-color:var(--cyan);color:var(--cyan)}
+  .btn-primary{background:var(--yellow);border-color:var(--yellow);color:#000}
+  .btn-primary:hover{background:#fff36b;color:#000}
+  .btn-ghost{background:transparent}
+  .btn-sm{min-height:38px;padding:6px 14px;font-size:14px}
+  .btn-danger:hover{border-color:var(--red);color:var(--red)}
+
+  /* ---------- hero ---------- */
+  .hero{padding:38px 0 8px;position:relative}
+  .hero-tag{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--cyan);margin:0 0 10px}
+  .hero-tag::before{content:"▸ "}
+  h1{margin:0;font-size:clamp(40px,11vw,76px);line-height:1.05;font-weight:900;letter-spacing:.02em}
+  h1 .hl{color:var(--yellow);text-shadow:0 0 26px rgba(255,230,0,.35)}
+  .hero-sub{margin:16px 0 0;max-width:680px;color:var(--muted);font-size:16px}
+  .hero-sub b{color:var(--text)}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 26px}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 8px}
+  .stat{background:var(--panel);border:1px solid var(--line);padding:14px 16px;position:relative;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+  .stat::before{content:"";position:absolute;left:0;top:0;width:3px;height:100%;background:var(--yellow)}
+  .stat:nth-child(even)::before{background:var(--cyan)}
+  .stat .num{font-family:var(--mono);font-size:30px;font-weight:800;line-height:1.1;color:var(--yellow);overflow-wrap:anywhere}
+  .stat:nth-child(even) .num{color:var(--cyan)}
+  .stat .num.small{font-size:20px;padding-top:6px}
+  .stat .lab{font-size:13px;color:var(--muted);margin-top:2px}
+  .hazard{height:8px;margin:22px 0 0;background:repeating-linear-gradient(45deg,var(--yellow) 0 14px,#0a0c0f 14px 28px);opacity:.85}
+
+  /* ---------- 数据库状态条 ---------- */
+  .status{border:1px solid var(--line2);background:var(--panel);padding:14px 16px;margin:18px 0 0;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+  .status .dot{flex:none;width:12px;height:12px;margin-top:5px;background:var(--orange);box-shadow:0 0 12px rgba(255,159,28,.7)}
+  .status.ok .dot{background:var(--green);box-shadow:0 0 12px rgba(81,255,138,.7)}
+  .status.err .dot{background:var(--red);box-shadow:0 0 12px rgba(255,77,94,.7)}
+  .status .st-main{flex:1;min-width:220px}
+  .status .st-title{font-weight:800}
+  .status .st-desc{color:var(--muted);font-size:14px;margin-top:2px;overflow-wrap:anywhere}
+  .status a{color:var(--cyan)}
+
+  /* ---------- section nav ---------- */
+  .secnav{display:flex;flex-wrap:wrap;gap:8px;padding:18px 0 4px}
+  .secnav a{min-height:40px;display:inline-flex;align-items:center;padding:8px 16px;border:1px solid var(--line);background:var(--bg2);color:var(--muted);text-decoration:none;font-weight:700;font-size:14px}
+  .secnav a:hover{color:var(--yellow);border-color:var(--yellow-dim)}
+  .secnav a .no{font-family:var(--mono);color:var(--cyan);margin-right:7px;font-size:12px}
+
+  section{padding:34px 0 6px;scroll-margin-top:70px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+  .sec-head h2{margin:0;font-size:26px;font-weight:900;letter-spacing:.03em}
+  .sec-head h2::before{content:"// ";font-family:var(--mono);color:var(--yellow);font-size:20px}
+  .sec-head .en{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--faint)}
+  .sec-desc{margin:0 0 18px;color:var(--muted);font-size:14px;max-width:760px}
+
+  .panel{background:var(--panel);border:1px solid var(--line);padding:18px;position:relative}
+  .panel::before,.panel::after{content:"";position:absolute;width:14px;height:14px;border-color:var(--cyan);border-style:solid}
+  .panel::before{left:-1px;top:-1px;border-width:2px 0 0 2px}
+  .panel::after{right:-1px;bottom:-1px;border-width:0 2px 2px 0}
+
+  /* ---------- search / form fields ---------- */
+  .search-grid{display:grid;gap:12px}
+  .field label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px;letter-spacing:.05em}
+  .field label .req{color:var(--yellow)}
+  .input,select.input,textarea.input{width:100%;min-height:48px;background:#0a0d12;border:1px solid var(--line2);padding:11px 14px;color:var(--text);border-radius:0;appearance:none}
+  textarea.input{min-height:96px;resize:vertical;line-height:1.6}
+  .input::placeholder{color:var(--faint)}
+  .input:focus{outline:none;border-color:var(--yellow);box-shadow:0 0 0 1px var(--yellow)}
+  .input.invalid{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+  .input[disabled]{opacity:.5}
+  select.input{background-image:linear-gradient(45deg,transparent 50%,var(--cyan) 50%),linear-gradient(135deg,var(--cyan) 50%,transparent 50%);background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
+  .search-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{min-height:40px;padding:8px 16px;background:transparent;border:1px solid var(--line2);color:var(--muted);font-weight:700;font-size:14px}
+  .chip[aria-pressed="true"]{background:var(--yellow);border-color:var(--yellow);color:#000}
+  .result-line{font-family:var(--mono);font-size:13px;color:var(--cyan);margin:16px 2px 12px;overflow-wrap:anywhere}
+
+  /* ---------- job cards ---------- */
+  .grid{display:grid;gap:12px}
+  .card{display:flex;gap:16px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);padding:16px;align-items:stretch;transition:border-color .15s,background .15s;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+  .card:hover{border-color:var(--yellow-dim);background:var(--panel2)}
+  .score-box{flex:none;width:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-right:1px dashed var(--line2);padding-right:14px}
+  .score-num{font-family:var(--mono);font-size:38px;font-weight:900;line-height:1;color:var(--yellow)}
+  .score-lab{font-size:11px;color:var(--faint);letter-spacing:.14em}
+  .grade{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:26px;padding:0 10px;font-weight:900;font-size:15px;background:var(--yellow);color:#000;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+  .grade.g-tian{background:var(--cyan)}
+  .grade.g-di{background:var(--green)}
+  .grade.g-xuan{background:var(--orange)}
+  .grade.g-huang{background:#8d99a8}
+  .card-main{flex:1;min-width:0}
+  .card-title{margin:0;font-size:19px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+  .card-sub{color:var(--cyan);font-size:13px;margin:3px 0 10px;font-weight:600;overflow-wrap:anywhere}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+  .meta b{color:var(--text);font-weight:600}
+  .meta .k{color:var(--faint)}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+  .badge{font-family:var(--mono);font-size:11px;letter-spacing:.08em;padding:3px 8px;border:1px solid var(--line2);color:var(--muted)}
+  .badge.source{color:var(--cyan);border-color:var(--cyan-dim)}
+  .spam-box{border:1px dashed var(--cyan-dim);background:rgba(0,229,255,.04);padding:16px;margin-top:20px}
+  .spam-box h3{margin:0 0 4px;font-size:16px}
+  .spam-row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:12px}
+  .spam-row .field{flex:1;min-width:180px}
+  .hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0;pointer-events:none}
+  .empty{border:1px dashed var(--line2);padding:38px 20px;text-align:center;color:var(--muted)}
+  .empty .big{font-size:24px;font-weight:900;color:var(--yellow);letter-spacing:.12em;margin-bottom:8px}
+  .empty .btn{margin:16px 4px 0}
+
+  /* ---------- 两大类 ---------- */
+  .cat-grid{display:grid;gap:12px}
+  .cat-card{text-align:left;background:var(--panel);border:1px solid var(--line);padding:20px;position:relative;clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%);transition:border-color .15s,background .15s;width:100%}
+  .cat-card:hover{border-color:var(--yellow-dim);background:var(--panel2)}
+  .cat-card .cat-name{font-size:26px;font-weight:900;letter-spacing:.04em}
+  .cat-card .cat-name .hl{color:var(--yellow)}
+  .cat-card.open .cat-name .hl{color:var(--cyan)}
+  .cat-card p{color:var(--muted);font-size:14px;margin:10px 0}
+  .cat-card .cat-eg{font-family:var(--mono);font-size:12px;color:var(--faint);overflow-wrap:anywhere}
+  .cat-card .cat-count{margin-top:14px;font-family:var(--mono);font-size:13px;color:var(--cyan)}
+  .cat-card .cat-count b{font-size:24px;color:var(--yellow)}
+  .cat-card.open .cat-count b{color:var(--cyan)}
+  .badge.cat-threshold{color:#000;background:var(--yellow);border-color:var(--yellow);font-weight:800}
+  .badge.cat-open{color:#000;background:var(--cyan);border-color:var(--cyan);font-weight:800}
+  .cat-opts{display:grid;gap:8px}
+  @media (min-width:720px){.cat-grid{grid-template-columns:1fr 1fr}.cat-opts{grid-template-columns:1fr 1fr}}
+
+  /* ---------- ranking ---------- */
+  .rank-list{display:grid;gap:8px}
+  .rank-row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);padding:12px 16px;min-height:64px}
+  .rank-row:hover{border-color:var(--yellow-dim)}
+  .rank-no{font-family:var(--mono);font-size:22px;font-weight:900;color:var(--faint);width:40px;flex:none}
+  .rank-row:nth-child(1) .rank-no{color:var(--yellow)}
+  .rank-row:nth-child(2) .rank-no{color:var(--cyan)}
+  .rank-row:nth-child(3) .rank-no{color:var(--green)}
+  .rank-main{flex:1;min-width:0}
+  .rank-title{font-weight:800;overflow-wrap:anywhere}
+  .rank-sub{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+  .rank-bar{height:6px;background:#0a0d12;border:1px solid var(--line);margin-top:7px}
+  .rank-bar i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--yellow) 0 8px,#bfae00 8px 10px)}
+  .rank-score{font-family:var(--mono);font-size:26px;font-weight:900;color:var(--yellow);flex:none}
+
+  /* ---------- admin / form ---------- */
+  .login-grid{display:grid;gap:12px}
+  .form-grid{display:grid;gap:14px}
+  .q-group{border:1px solid var(--line);background:var(--bg2);padding:16px;margin:0}
+  .q-group legend{padding:0 8px;font-weight:800;font-size:16px}
+  .q-group legend .w{font-family:var(--mono);color:var(--cyan);font-size:13px;font-weight:700}
+  .q-hint{margin:2px 0 12px;color:var(--faint);font-size:13px}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:12px;border:1px solid var(--line2);background:#0a0d12;padding:12px 14px;min-height:52px;cursor:pointer}
+  .opt:hover{border-color:var(--cyan-dim)}
+  .opt input{appearance:none;width:20px;height:20px;flex:none;border:2px solid var(--line2);border-radius:50%;margin:0;display:grid;place-items:center;cursor:pointer}
+  .opt input:checked{border-color:var(--yellow)}
+  .opt input:checked::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--yellow)}
+  .opt:has(input:checked){border-color:var(--yellow);background:rgba(255,230,0,.06)}
+  .opt .opt-text{flex:1}
+  .opt .opt-score{font-family:var(--mono);font-weight:800;color:var(--cyan);flex:none}
+  .q-group.invalid{border-color:var(--red)}
+  .preview{border:1px solid var(--yellow-dim);background:rgba(255,230,0,.05);padding:18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .preview .p-score{font-family:var(--mono);font-size:52px;font-weight:900;line-height:1;color:var(--yellow)}
+  .preview .p-lab{font-size:12px;letter-spacing:.16em;color:var(--muted)}
+  .preview .p-note{flex:1;min-width:200px;color:var(--muted);font-size:14px}
+  .form-error{display:none;border:1px solid var(--red);background:rgba(255,77,94,.08);color:#ffb3ba;padding:12px 16px;font-size:14px;overflow-wrap:anywhere}
+  .form-error.show{display:block}
+  .result-panel{display:none;margin-top:16px;border:1px solid var(--cyan-dim);background:rgba(0,229,255,.05);padding:20px}
+  .result-panel.show{display:block}
+  .result-panel.rejected{border-color:#6b4a17;background:rgba(255,159,28,.06)}
+  .result-panel.failed{border-color:var(--red);background:rgba(255,77,94,.06)}
+  .result-panel h3{margin:0 0 8px;font-size:20px}
+  .result-panel p{margin:0 0 14px;color:var(--muted);overflow-wrap:anywhere}
+  .result-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+  /* ---------- rules / config ---------- */
+  .rule-grid{display:grid;gap:12px}
+  .weight-row{display:grid;grid-template-columns:1fr auto;gap:4px 14px;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .weight-row:last-child{border-bottom:0}
+  .weight-row .wn{font-weight:700}
+  .weight-row .wv{font-family:var(--mono);font-weight:900;color:var(--yellow)}
+  .weight-bar{grid-column:1/-1;height:7px;background:#0a0d12;border:1px solid var(--line)}
+  .weight-bar i{display:block;height:100%;background:var(--cyan)}
+  .formula{font-family:var(--mono);font-size:14px;line-height:1.9;background:#0a0d12;border:1px solid var(--line);padding:14px 16px;overflow-wrap:anywhere}
+  .formula b{color:var(--yellow)}
+  .tier-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+  .tier{border:1px solid var(--line);background:var(--bg2);padding:12px;text-align:center}
+  .tier .range{font-family:var(--mono);color:var(--muted);font-size:13px;margin-top:7px}
+  .note{border-left:3px solid var(--yellow);background:rgba(255,230,0,.05);padding:12px 16px;color:var(--muted);font-size:14px;margin-top:14px}
+  .note b{color:var(--text)}
+  .steps{margin:0;padding-left:22px;color:var(--muted);display:grid;gap:10px}
+  .steps li::marker{color:var(--yellow);font-family:var(--mono);font-weight:800}
+  .steps b{color:var(--text)}
+  .steps code,.inline-code{font-family:var(--mono);font-size:13px;color:var(--cyan);background:#0a0d12;border:1px solid var(--line);padding:1px 6px;overflow-wrap:anywhere}
+  .steps a{color:var(--cyan)}
+  .codeblock{font-family:var(--mono);font-size:12.5px;line-height:1.65;background:#05070a;border:1px solid var(--line2);padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;color:#cfe8ef;max-height:460px;overflow-y:auto;margin:14px 0 0}
+  .config-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+  footer{margin-top:44px;border-top:1px solid var(--line);padding:26px 0 40px;color:var(--faint);font-size:13px}
+  footer .f-actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+  footer p{margin:6px 0;max-width:820px}
+
+  /* ---------- dialog / toast ---------- */
+  dialog{border:1px solid var(--line2);background:var(--panel);color:var(--text);padding:0;max-width:min(680px,calc(100vw - 24px));width:100%;max-height:calc(100dvh - 40px)}
+  dialog::backdrop{background:rgba(2,4,6,.78)}
+  .dlg-head{display:flex;align-items:flex-start;gap:14px;padding:20px 20px 0}
+  .dlg-head h3{margin:0;font-size:24px;font-weight:900;overflow-wrap:anywhere}
+  .dlg-close{margin-left:auto;flex:none;width:44px;height:44px;background:transparent;border:1px solid var(--line2);color:var(--muted);font-size:18px}
+  .dlg-close:hover{color:var(--yellow);border-color:var(--yellow-dim)}
+  .dlg-body{padding:16px 20px 22px;overflow-y:auto}
+  .dlg-score{display:flex;align-items:center;gap:18px;border:1px solid var(--line);background:var(--bg2);padding:16px;margin-bottom:16px;flex-wrap:wrap}
+  .dlg-score .n{font-family:var(--mono);font-size:54px;font-weight:900;color:var(--yellow);line-height:1}
+  .kv{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}
+  .kv div{background:var(--bg2);border:1px solid var(--line);padding:10px 12px}
+  .kv .k{font-size:12px;color:var(--faint);letter-spacing:.08em}
+  .kv .v{font-weight:700;overflow-wrap:anywhere}
+  .metric{margin-bottom:12px}
+  .metric-top{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+  .metric-top .mn{font-weight:700}
+  .metric-top .mv{font-family:var(--mono);color:var(--cyan);font-weight:800;flex:none}
+  .metric .mo{font-size:13px;color:var(--muted)}
+  .metric-bar{height:8px;background:#0a0d12;border:1px solid var(--line);margin-top:5px}
+  .metric-bar i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--yellow) 0 8px,#bfae00 8px 10px)}
+  .dlg-sec{margin-top:18px}
+  .dlg-sec h4{margin:0 0 6px;font-size:15px;color:var(--cyan);letter-spacing:.06em}
+  .dlg-sec p{margin:0;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+  .toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,16px);background:var(--yellow);color:#000;font-weight:800;padding:13px 22px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (min-width:720px){
+    .stats{grid-template-columns:repeat(4,1fr)}
+    .search-grid{grid-template-columns:1fr 1fr auto;align-items:end}
+    .login-grid{grid-template-columns:1fr 1fr auto;align-items:end}
+    .grid{grid-template-columns:1fr 1fr}
+    .form-grid{grid-template-columns:1fr 1fr}
+    .form-grid .span2{grid-column:1/-1}
+    .opts{grid-template-columns:1fr 1fr}
+    .opts.cols1{grid-template-columns:1fr}
+    .rule-grid{grid-template-columns:1fr 1fr}
+    .hero{padding-top:56px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#top" aria-label="躺平职业档案，回到顶部">
+      <span class="brand-mark" aria-hidden="true">躺</span>
+      <span>躺平职业档案<small>JOB ARCHIVE TERMINAL</small></span>
+    </a>
+    <span class="spacer"></span>
+    <a class="btn btn-primary btn-sm" href="#upload">免费上传岗位</a>
+  </div>
+</header>
+
+<div class="wrap" id="top">
+
+  <!-- ===== Hero ===== -->
+  <div class="hero">
+    <p class="hero-tag">全国岗位工作强度档案库 · 只分有门槛 / 无门槛两大类</p>
+    <h1><span class="hl">躺平</span>职业档案</h1>
+    <p class="hero-sub">岗位只分<b>有门槛</b>和<b>无门槛</b>两大类，不设固定行业分类，不预设城市名单，任何岗位名称、任何城市都能搜索。<b>所有人都可以免费上传岗位档案</b>，不需要账号、不需要付费；档案库只收录用户实际投稿到共享数据库的真实岗位，用<b>五项指标</b>算出<b>综合躺平指数</b>（满分 100）：分数越高，工作越轻松。<b>50 分以上</b>正式收录，低于 50 分不进档案库。</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#upload">免费上传岗位</a>
+      <a class="btn" href="#categories">有门槛 / 无门槛岗位</a>
+      <a class="btn" href="#archive">全国岗位档案库</a>
+      <a class="btn" href="#ranking">查看躺平排行榜</a>
+      <a class="btn btn-ghost" href="#rules">评分规则</a>
+    </div>
+    <div class="stats" aria-label="档案库概览">
+      <div class="stat"><div class="num" id="stat-total">0</div><div class="lab">已收录档案</div></div>
+      <div class="stat"><div class="num" id="stat-cities">0</div><div class="lab">覆盖城市</div></div>
+      <div class="stat"><div class="num" id="stat-top">0</div><div class="lab">当前最高指数</div></div>
+      <div class="stat"><div class="num small" id="stat-db">未配置</div><div class="lab">共享数据库状态</div></div>
+    </div>
+    <div class="status" id="db-status" role="status">
+      <span class="dot" aria-hidden="true"></span>
+      <div class="st-main">
+        <div class="st-title" id="db-status-title">共享数据库未配置</div>
+        <div class="st-desc" id="db-status-desc">已检查：本文件尚未填入共享数据库的 Project URL 和 anon 密钥，所以现在不能真正保存投稿，档案库为空。按下方「共享数据库配置」完成配置并重新部署后，所有人投稿的岗位才会显示在这里。</div>
+      </div>
+      <a class="btn btn-sm" href="#config">查看配置步骤</a>
+    </div>
+    <div class="hazard" aria-hidden="true"></div>
+  </div>
+
+  <nav class="secnav" aria-label="页面导航">
+    <a href="#archive"><span class="no">01</span>全国岗位档案库</a>
+    <a href="#categories"><span class="no">02</span>有门槛 / 无门槛岗位</a>
+    <a href="#ranking"><span class="no">03</span>躺平指数排行榜</a>
+    <a href="#latest"><span class="no">04</span>最新收录岗位</a>
+    <a href="#upload"><span class="no">05</span>免费上传岗位</a>
+    <a href="#rules"><span class="no">06</span>评分规则说明</a>
+    <a href="#config"><span class="no">07</span>数据库与部署配置</a>
+  </nav>
+
+  <!-- ===== 两大类 ===== -->
+  <section id="categories">
+    <div class="sec-head"><h2>有门槛岗位 · 无门槛岗位</h2><span class="en">TWO CATEGORIES ONLY</span></div>
+    <p class="sec-desc">全站岗位只分这两大类，没有其他职业分类或固定行业分类。只要岗位存在明确的必要准入条件，就归入有门槛岗位；每个岗位投稿时必须选择其中一类。点任意一类即可筛选档案库。</p>
+    <div class="cat-grid">
+      <button type="button" class="cat-card" data-cat-filter="有门槛" aria-label="只看有门槛岗位">
+        <span class="cat-name"><span class="hl">有门槛</span>岗位</span>
+        <p>需要满足特定准入条件才能从事：学历、专业、职业资格证、特殊技能、工作经验、驾驶证或其他必要证件，缺一不可的那种。</p>
+        <span class="cat-eg">例如：医生 · 律师 · 程序员 · 注册会计师</span>
+        <span class="cat-count" style="display:block">已收录 <b id="count-threshold">0</b> 份 · 点击筛选 →</span>
+      </button>
+      <button type="button" class="cat-card open" data-cat-filter="无门槛" aria-label="只看无门槛岗位">
+        <span class="cat-name"><span class="hl">无门槛</span>岗位</span>
+        <p>普通人不需要特定学历、专业资格或丰富工作经验，经过简单培训或岗前指导就可以上手。</p>
+        <span class="cat-eg">例如：保洁员 · 普通保安 · 分拣员 · 普通普工</span>
+        <span class="cat-count" style="display:block">已收录 <b id="count-open">0</b> 份 · 点击筛选 →</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== 档案库 ===== -->
+  <section id="archive">
+    <div class="sec-head"><h2>全国岗位档案库</h2><span class="en">NATIONWIDE ARCHIVE</span></div>
+    <p class="sec-desc">岗位名称、所属行业、城市全部自由填写、自由搜索，不预设城市名单、不限制岗位名称。多个关键词用空格隔开即可组合匹配；没有收录的岗位或城市显示「暂无收录」。可按有门槛 / 无门槛和等级筛选，点任意一份档案查看准入要求与五项评分明细。</p>
+    <div class="panel">
+      <form id="search-form" class="search-grid" role="search">
+        <div class="field">
+          <label for="q-title">岗位名称搜索（任意岗位名）</label>
+          <input class="input" id="q-title" type="search" placeholder="输入任意岗位名称关键词" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="q-city">全国城市搜索（任意城市）</label>
+          <input class="input" id="q-city" type="search" placeholder="输入任意城市关键词" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="q-sort">排序方式</label>
+          <select class="input" id="q-sort">
+            <option value="score-desc">躺平指数：高 → 低</option>
+            <option value="score-asc">躺平指数：低 → 高</option>
+            <option value="newest">最新收录优先</option>
+          </select>
+        </div>
+        <div class="search-actions" style="grid-column:1/-1">
+          <button class="btn btn-primary btn-sm" type="submit">执行搜索</button>
+          <button class="btn btn-sm" type="button" id="btn-reset-search">重置筛选</button>
+          <button class="btn btn-sm btn-ghost" type="button" id="btn-refresh">刷新档案库</button>
+        </div>
+      </form>
+      <div class="chips" id="category-chips" role="group" aria-label="按门槛类别筛选"></div>
+      <div class="chips" id="grade-chips" role="group" aria-label="按等级筛选" style="margin-top:8px"></div>
+    </div>
+    <p class="result-line" id="result-line" aria-live="polite"></p>
+    <div class="grid" id="archive-grid"></div>
+    <div class="empty" id="archive-empty" hidden>
+      <div class="big">暂无收录</div>
+      <div id="archive-empty-desc">档案库里还没有符合条件的岗位档案。</div>
+      <button class="btn btn-sm" type="button" id="btn-empty-reset">清除搜索条件</button>
+    </div>
+  </section>
+
+  <!-- ===== 排行榜 ===== -->
+  <section id="ranking">
+    <div class="sec-head"><h2>综合躺平指数排行榜</h2><span class="en">TOP RANKING</span></div>
+    <p class="sec-desc">按综合躺平指数从高到低排序，取前 10 名。只统计用户已投稿并写入共享数据库的真实岗位。</p>
+    <div class="rank-list" id="rank-list"></div>
+    <div class="empty" id="rank-empty" hidden>
+      <div class="big">暂无收录</div>
+      <div>还没有岗位进入排行榜。</div>
+    </div>
+  </section>
+
+  <!-- ===== 最新 ===== -->
+  <section id="latest">
+    <div class="sec-head"><h2>最新收录岗位</h2><span class="en">LATEST FILES</span></div>
+    <p class="sec-desc">按上传时间倒序，最新 6 份档案。</p>
+    <div class="grid" id="latest-grid"></div>
+    <div class="empty" id="latest-empty" hidden>
+      <div class="big">暂无收录</div>
+      <div>第一份用户投稿写入共享数据库后，这里会显示最新收录。</div>
+    </div>
+  </section>
+
+  <!-- ===== 免费上传岗位（所有人） ===== -->
+  <section id="upload">
+    <div class="sec-head"><h2>免费上传岗位</h2><span class="en">FREE SUBMISSION · NO ACCOUNT</span></div>
+    <p class="sec-desc">所有访问网站的人都可以免费投稿，不需要管理员账号，不需要注册会员，也不需要付费。填写岗位名称、必须二选一的有门槛 / 无门槛、所在城市、所属行业（自由填写）、学历 / 资格证 / 技能 / 工作经验要求、工时排班收入、五项评分与工作体验即可提交。综合躺平指数 <b>50 分以上</b>正式进入岗位档案库，低于 50 分不进入。投稿只有在共享数据库真正返回保存结果后才算成功；数据库未配置或保存失败时，页面会如实显示没有保存，不会只存在本机、也不会假装成功。</p>
+
+    <form id="submit-form" class="panel" novalidate>
+      <fieldset id="upload-fieldset">
+        <div class="form-grid">
+          <div class="field">
+            <label for="f-title">岗位名称 <span class="req">*</span></label>
+            <input class="input" id="f-title" maxlength="40" placeholder="自由填写任意岗位名称" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="f-industry">所属行业（自由填写） <span class="req">*</span></label>
+            <input class="input" id="f-industry" maxlength="30" placeholder="自由填写，不设固定行业分类" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="f-city">所在城市 <span class="req">*</span></label>
+            <input class="input" id="f-city" maxlength="20" placeholder="自由填写任意城市" autocomplete="off">
+          </div>
+          <fieldset class="field span2" id="group-category">
+            <legend style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px;letter-spacing:.05em">岗位类别（二选一，必填） <span class="req" style="color:var(--yellow)">*</span></legend>
+            <div class="cat-opts">
+              <label class="opt"><input type="radio" name="f-category" value="有门槛"><span class="opt-text"><b>有门槛岗位</b>：有明确必要准入条件（学历 / 专业 / 资格证 / 技能 / 经验 / 证件）</span></label>
+              <label class="opt"><input type="radio" name="f-category" value="无门槛"><span class="opt-text"><b>无门槛岗位</b>：简单培训或岗前指导即可上手，无特殊准入要求</span></label>
+            </div>
+            <p class="q-hint" id="category-hint" style="margin:8px 0 0">只要岗位存在明确的必要准入条件，就选「有门槛岗位」，并在下面填写具体要求（至少填一项）。</p>
+          </fieldset>
+          <div class="field">
+            <label for="f-education">学历要求</label>
+            <input class="input" id="f-education" maxlength="60" placeholder="如：本科及以上 / 无特殊准入要求" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="f-certificate">资格证要求</label>
+            <input class="input" id="f-certificate" maxlength="60" placeholder="如：执业医师资格证 / C1 驾驶证" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="f-skill">技能要求</label>
+            <input class="input" id="f-skill" maxlength="80" placeholder="如：熟悉 Java / 会开叉车" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="f-experience-req">工作经验要求</label>
+            <input class="input" id="f-experience-req" maxlength="60" placeholder="如：3 年以上相关经验 / 不限经验" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="f-hours">每天工作时间 <span class="req">*</span></label>
+            <input class="input" id="f-hours" maxlength="30" placeholder="如：每天 12 小时（只展示，不扣分）" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="f-shift">排班情况 <span class="req">*</span></label>
+            <input class="input" id="f-shift" maxlength="40" placeholder="如：上二休二 · 夜班 / 做五休二" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="f-income">月收入 <span class="req">*</span></label>
+            <input class="input" id="f-income" maxlength="30" placeholder="如：4500 元 / 4000—5000 元" autocomplete="off">
+          </div>
+        </div>
+
+        <h3 style="margin:26px 0 4px;font-size:18px">五项评分问卷</h3>
+        <p class="sec-desc" style="margin-bottom:14px">按真实情况选，每项选一个。工作时间、排班、月收入只展示，不参与评分。</p>
+        <div id="questionnaire" style="display:grid;gap:14px"></div>
+
+        <div class="form-grid" style="margin-top:22px">
+          <div class="field span2">
+            <label for="f-exp">工作体验 <span class="req">*</span></label>
+            <textarea class="input" id="f-exp" maxlength="600" placeholder="这个岗位一天到底是怎么过的？忙的时候忙什么，闲的时候在干嘛？"></textarea>
+          </div>
+          <div class="field">
+            <label for="f-pros">岗位优点</label>
+            <textarea class="input" id="f-pros" maxlength="300" placeholder="如：没人管、能摸鱼、离家近……"></textarea>
+          </div>
+          <div class="field">
+            <label for="f-cons">岗位缺点</label>
+            <textarea class="input" id="f-cons" maxlength="300" placeholder="如：夜班熬人、工资低、没发展……"></textarea>
+          </div>
+        </div>
+
+        <div class="preview" style="margin-top:20px" aria-live="polite">
+          <div>
+            <div class="p-lab">实时试算 · 综合躺平指数</div>
+            <div class="p-score" id="preview-score">--</div>
+          </div>
+          <span class="grade" id="preview-grade" hidden></span>
+          <p class="p-note" id="preview-note">选完五项问卷后，这里会实时算出指数和等级。</p>
+        </div>
+
+        <div class="spam-box">
+          <h3>防垃圾验证（免费，无需注册）</h3>
+          <p class="q-hint" style="margin:0">为防止机器刷屏，提交前请算一道简单算术题。投稿内容请勿留链接、微信、QQ、手机号等广告联系方式；相同内容重复投稿、短时间连续投稿会被拦截。数据库端也会再次校验分数、内容和投稿频率。</p>
+          <div class="hp" aria-hidden="true">
+            <label for="f-website">网站（请勿填写）</label>
+            <input id="f-website" name="website" tabindex="-1" autocomplete="off">
+          </div>
+          <div class="spam-row">
+            <div class="field">
+              <label for="f-captcha">算术验证 <span class="req">*</span>：<span id="captcha-question">加载中</span></label>
+              <input class="input" id="f-captcha" inputmode="numeric" autocomplete="off" placeholder="填写计算结果">
+            </div>
+            <button class="btn btn-sm btn-ghost" type="button" id="btn-captcha-refresh">换一题</button>
+          </div>
+        </div>
+
+        <div class="form-error" id="form-error" role="alert" style="margin-top:16px"></div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+          <button class="btn btn-primary" type="submit" id="btn-submit">免费提交到共享数据库</button>
+          <button class="btn btn-ghost" type="button" id="btn-clear-form">清空表单</button>
+        </div>
+      </fieldset>
+      <div class="result-panel" id="result-panel" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <!-- ===== 规则 ===== -->
+  <section id="rules">
+    <div class="sec-head"><h2>评分规则说明</h2><span class="en">SCORING PROTOCOL</span></div>
+    <p class="sec-desc">满分 100 分，只用五项指标，不增加第六项。分数越高代表越轻松、越能躺平。</p>
+    <div class="rule-grid">
+      <div class="panel">
+        <h3 style="margin:0 0 8px;font-size:17px">五项指标与权重</h3>
+        <div id="weight-list"></div>
+        <div class="formula" style="margin-top:14px">
+          综合躺平指数 =<br>
+          体力分×<b>30%</b> + 工作压力分×<b>25%</b> + 社交压力分×<b>15%</b><br>
+          + 时间规律分×<b>15%</b> + 工作量分×<b>15%</b><br>
+          最终四舍五入，显示整数。
+        </div>
+      </div>
+      <div class="panel">
+        <h3 style="margin:0 0 12px;font-size:17px">等级划分</h3>
+        <div class="tier-grid" id="tier-grid"></div>
+        <div class="note"><b>低于 50 分不进入正式收录库。</b>投稿时会自动计算并明确提示，不会写入共享数据库。</div>
+        <div class="note"><b>只展示、不评分：</b>每天工作时间、上几休几、夜班、月收入都不参与评分。比如每天在岗 12 小时、但真正忙碌只有 1—3 小时，就按 1—3 小时算，不会因为 12 小时被扣分。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 共享数据库配置 ===== -->
+  <section id="config">
+    <div class="sec-head"><h2>共享数据库配置与部署</h2><span class="en">SUPABASE SETUP</span></div>
+    <p class="sec-desc">本页使用免费的 Supabase（Postgres 数据库）作为全国共享数据库。岗位数据不保存在访客浏览器里：所有人打开网站时都从同一张数据库表读取，所有人也都可以免费新增投稿，不需要任何账号；但数据库不开放修改和删除，投稿写入前还会由数据库再次校验分数、拦截链接广告、重复内容和刷屏。下面是一次性配置，做完后把两个值填进本文件再部署即可。<b>当前检查结果：本文件里的 Project URL 和 anon 密钥仍为空，共享数据库尚未配置成功。</b></p>
+
+    <div class="panel">
+      <h3 style="margin:0 0 14px;font-size:17px">第一步：创建免费数据库并建表</h3>
+      <ol class="steps">
+        <li>打开 <a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a> 注册账号，点 <b>New project</b> 创建免费项目。Region 选离国内较近的（如 Singapore / Tokyo），数据库密码自己设好并保存。</li>
+        <li>进入项目后打开左侧 <b>SQL Editor</b>，把下面整段 SQL 原样粘贴进去，点 <b>Run</b>（不用改邮箱，也不用建任何投稿账号）。这一步会建好岗位表并设置权限：所有人可读、所有人可免费新增投稿，但任何访客都不能修改或删除已有档案；数据库触发器会按五项评分重新计算指数，低于 50 分直接拒绝写入，并拦截链接广告、完全重复投稿和每分钟超过 20 份的刷屏。以前执行过旧版 SQL 的项目，重新执行这段即可把旧的专属上传权限改成全员投稿。</li>
+      </ol>
+      <pre class="codeblock" id="sql-code">-- 躺平职业档案：全员免费投稿版（所有人可读、可新增；不能修改/删除）
+-- 直接整段执行，不用改邮箱，不用创建投稿账号。旧版项目重跑本段即可升级权限。
+create table if not exists public.jobs (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  category text not null check (category in ('有门槛','无门槛')),
+  industry text not null,
+  city text not null,
+  education_req text default '',
+  certificate_req text default '',
+  skill_req text default '',
+  experience_req text default '',
+  hours text not null,
+  shift text not null,
+  income text not null,
+  experience text not null,
+  pros text default '',
+  cons text default '',
+  metrics jsonb not null,
+  score int not null check (score between 50 and 100),
+  grade text not null,
+  created_by uuid,
+  created_at timestamptz not null default now()
+);
+
+-- 旧表补齐字段（新表执行也无妨）
+alter table public.jobs add column if not exists category text check (category in ('有门槛','无门槛'));
+alter table public.jobs add column if not exists education_req text default '';
+alter table public.jobs add column if not exists certificate_req text default '';
+alter table public.jobs add column if not exists skill_req text default '';
+alter table public.jobs add column if not exists experience_req text default '';
+
+-- 数据库端防垃圾 + 重新算分：绕过网页直接调接口也绕不过这一层
+create or replace function public.jobs_before_insert()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  computed int;
+  recent_count int;
+  all_text text;
+begin
+  new.id := gen_random_uuid();
+  new.created_at := now();
+  new.created_by := null;
+  new.title := btrim(coalesce(new.title, ''));
+  new.industry := btrim(coalesce(new.industry, ''));
+  new.city := btrim(coalesce(new.city, ''));
+  new.education_req := btrim(coalesce(new.education_req, ''));
+  new.certificate_req := btrim(coalesce(new.certificate_req, ''));
+  new.skill_req := btrim(coalesce(new.skill_req, ''));
+  new.experience_req := btrim(coalesce(new.experience_req, ''));
+  new.hours := btrim(coalesce(new.hours, ''));
+  new.shift := btrim(coalesce(new.shift, ''));
+  new.income := btrim(coalesce(new.income, ''));
+  new.experience := btrim(coalesce(new.experience, ''));
+  new.pros := btrim(coalesce(new.pros, ''));
+  new.cons := btrim(coalesce(new.cons, ''));
+
+  if new.category not in ('有门槛', '无门槛') then
+    raise exception '岗位类别必须选择有门槛或无门槛';
+  end if;
+  if char_length(new.title) not between 2 and 40
+     or char_length(new.industry) not between 1 and 30
+     or char_length(new.city) not between 1 and 20
+     or char_length(new.hours) not between 1 and 30
+     or char_length(new.shift) not between 1 and 40
+     or char_length(new.income) not between 1 and 30
+     or char_length(new.experience) not between 5 and 600
+     or char_length(new.pros) &gt; 300
+     or char_length(new.cons) &gt; 300 then
+    raise exception '投稿字段长度不符合要求';
+  end if;
+  if new.category = '有门槛'
+     and new.education_req = '' and new.certificate_req = ''
+     and new.skill_req = '' and new.experience_req = '' then
+    raise exception '有门槛岗位至少填写一项准入要求';
+  end if;
+  if new.category = '无门槛' then
+    if new.education_req = '' then new.education_req := '无特殊准入要求'; end if;
+    if new.certificate_req = '' then new.certificate_req := '无特殊准入要求'; end if;
+    if new.skill_req = '' then new.skill_req := '无特殊准入要求'; end if;
+    if new.experience_req = '' then new.experience_req := '无特殊准入要求'; end if;
+  end if;
+
+  all_text := new.title || ' ' || new.industry || ' ' || new.city || ' '
+    || new.education_req || ' ' || new.certificate_req || ' '
+    || new.skill_req || ' ' || new.experience_req || ' '
+    || new.experience || ' ' || new.pros || ' ' || new.cons;
+  if all_text ~* '(https?://|www\.|[a-z0-9-]+\.(com|cn|net|org|xyz|top|vip))' then
+    raise exception '投稿内容不能包含链接';
+  end if;
+  if all_text ~ '(微信号|加微信|加V|加v|QQ[:： ]*[0-9]{5,}|1[3-9][0-9]{9})' then
+    raise exception '投稿内容不能留广告联系方式';
+  end if;
+
+  -- 五项评分只能取问卷里的合法分值，指数由数据库重新计算，不能伪造
+  if (new.metrics -&gt;&gt; 'physical') not in ('100','75','50','25')
+     or (new.metrics -&gt;&gt; 'pressure') not in ('100','75','50','25')
+     or (new.metrics -&gt;&gt; 'social') not in ('100','75','50','25')
+     or (new.metrics -&gt;&gt; 'schedule') not in ('100','75','50','25')
+     or (new.metrics -&gt;&gt; 'busy') not in ('100','80','60','40','20') then
+    raise exception '五项评分不合法';
+  end if;
+  computed := round(
+    (new.metrics -&gt;&gt; 'physical')::numeric * 0.30
+    + (new.metrics -&gt;&gt; 'pressure')::numeric * 0.25
+    + (new.metrics -&gt;&gt; 'social')::numeric * 0.15
+    + (new.metrics -&gt;&gt; 'schedule')::numeric * 0.15
+    + (new.metrics -&gt;&gt; 'busy')::numeric * 0.15
+  );
+  if computed &lt; 50 then
+    raise exception '综合躺平指数 % 分，低于 50 分，不进入正式档案库', computed;
+  end if;
+  new.score := computed;
+  new.grade := case
+    when computed &gt;= 90 then '夯'
+    when computed &gt;= 80 then '天'
+    when computed &gt;= 70 then '地'
+    when computed &gt;= 60 then '玄'
+    else '黄'
+  end;
+
+  if exists (
+    select 1 from public.jobs
+    where lower(title) = lower(new.title)
+      and lower(city) = lower(new.city)
+      and experience = new.experience
+  ) then
+    raise exception '相同岗位档案已存在，请勿重复投稿';
+  end if;
+
+  select count(*) into recent_count
+  from public.jobs
+  where created_at &gt; now() - interval '1 minute';
+  if recent_count &gt;= 20 then
+    raise exception '投稿太频繁，请稍后再试';
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists jobs_before_insert on public.jobs;
+create trigger jobs_before_insert
+  before insert on public.jobs
+  for each row execute function public.jobs_before_insert();
+
+alter table public.jobs enable row level security;
+
+-- 只开放读取和新增；不开放修改、删除
+revoke all on public.jobs from anon, authenticated;
+grant select, insert on public.jobs to anon, authenticated;
+
+drop policy if exists "jobs_public_read" on public.jobs;
+drop policy if exists "jobs_public_insert" on public.jobs;
+drop policy if exists "jobs_admin_insert" on public.jobs;
+drop policy if exists "jobs_admin_update" on public.jobs;
+drop policy if exists "jobs_admin_delete" on public.jobs;
+
+create policy "jobs_public_read" on public.jobs
+  for select to anon, authenticated using (true);
+
+create policy "jobs_public_insert" on public.jobs
+  for insert to anon, authenticated
+  with check (
+    category in ('有门槛', '无门槛')
+    and score between 50 and 100
+  );</pre>
+      <div class="config-actions">
+        <button class="btn btn-sm" type="button" id="btn-copy-sql">复制建表 SQL</button>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:14px">
+      <h3 style="margin:0 0 14px;font-size:17px">第二步：确认无需账号，并知道如何删垃圾投稿</h3>
+      <ol class="steps">
+        <li>投稿不需要任何账号：访客打开网站就能免费提交，所以不用在 Supabase 里创建用户，也不用开注册。建议在 <b>Authentication → Providers / Settings</b> 保持关闭公开注册（Allow new users to sign up），减少无用账号。</li>
+        <li>如果有人发垃圾投稿，你本人登录 Supabase 后台，打开 <b>Table Editor → jobs</b>，选中那一行删除即可。访客在网站上没有修改和删除权限，删不掉别人的档案。</li>
+      </ol>
+    </div>
+
+    <div class="panel" style="margin-top:14px">
+      <h3 style="margin:0 0 14px;font-size:17px">第三步：把连接信息填进 index.html</h3>
+      <ol class="steps">
+        <li>在 Supabase 项目里打开 <b>Project Settings → API</b>，复制 <b>Project URL</b> 和 <b>anon public</b> 密钥。</li>
+        <li>用记事本或代码编辑器打开本文件 <code>index.html</code>，找到脚本开头的 <code>SUPABASE_CONFIG</code>，把两个值填进去，保存。</li>
+      </ol>
+      <pre class="codeblock" id="config-code">var SUPABASE_CONFIG = {
+  url: "https://你的项目编号.supabase.co",   // ← Project URL
+  anonKey: "eyJhbGciOi..."                  // ← anon public 密钥
+};</pre>
+      <div class="config-actions">
+        <button class="btn btn-sm" type="button" id="btn-copy-config">复制配置代码片段</button>
+      </div>
+      <div class="note"><b>anon 密钥可以公开写在网页里</b>，它只代表「访客身份」；访客能做什么由上面的数据库权限规则决定（只能读和新增，不能改、不能删）。<b>千万不要</b>把 <span class="inline-code">service_role</span> 密钥、数据库密码写进 index.html 或发给任何人，那些钥匙能绕过全部权限。</div>
+    </div>
+
+    <div class="panel" style="margin-top:14px">
+      <h3 style="margin:0 0 14px;font-size:17px">第四步：部署上线并验证</h3>
+      <ol class="steps">
+        <li><b>GitHub Pages 部署：</b>在 GitHub 新建一个仓库，把填好配置的 <code>index.html</code> 上传到仓库根目录；打开仓库 <b>Settings → Pages</b>，Source 选 <b>Deploy from a branch</b>，分支选 <b>main</b>、目录选 <b>/ (root)</b>，保存。等一两分钟，页面会给出访问网址。也可以把同一个文件部署到 Cloudflare Pages、Netlify 等任意静态托管，效果一样。</li>
+        <li>打开部署好的网址，页面顶部状态条应显示<b>「共享数据库已连接」</b>。如果显示未配置，说明第三步的两个值还没填或填错；如果显示连接失败，按状态条里的错误信息检查 URL、密钥和建表 SQL 是否执行成功。</li>
+        <li>打开网站点右上角「免费上传岗位」，不用登录，填写一份真实岗位、完成五项评分和算术验证后提交。看到「投稿成功 · 已正式进入岗位档案库」后，换一台手机或让朋友打开同一网址刷新，能看到这份岗位，就说明全国共享已经生效。再试一份低于 50 分的投稿，应被明确拒绝且不进入档案库。</li>
+        <li>之后任何人都可以直接投稿，不需要再改代码或重新部署。删除垃圾投稿：你本人到 Supabase 后台 <b>Table Editor → jobs</b> 删除对应行。</li>
+      </ol>
+      <div class="note"><b>免费版说明：</b>Supabase 免费项目长时间无人访问可能会被暂停，暂停后到 supabase.com 项目页点恢复即可，数据不会丢。国内网络访问 Supabase 偶尔较慢，页面会如实显示连接状态，不会用假数据填充。</div>
+    </div>
+
+    <div class="panel" style="margin-top:14px">
+      <h3 style="margin:0 0 14px;font-size:17px">安卓手机操作 GitHub 的步骤</h3>
+      <ol class="steps">
+        <li>手机浏览器打开 <a href="https://github.com" target="_blank" rel="noopener">github.com</a> 登录（没有账号先免费注册）。建议浏览器开「桌面版网站 / 电脑版」模式，按钮更全。</li>
+        <li>点右上角 <b>+ → New repository</b> 新建仓库：名字随便起（如 <code>tangping-archive</code>），选 <b>Public</b>，点 <b>Create repository</b>。</li>
+        <li>进入仓库，点 <b>Add file → Upload files</b>，从手机文件里选填好数据库配置的 <code>index.html</code> 上传，点 <b>Commit changes</b>。文件名必须是 <code>index.html</code> 且放在仓库根目录。</li>
+        <li>点仓库 <b>Settings → Pages</b>，Source 选 <b>Deploy from a branch</b>，分支选 <b>main</b>、目录选 <b>/ (root)</b>，点 <b>Save</b>。等 1—2 分钟刷新该页，会显示访问网址，形如 <code>https://你的用户名.github.io/仓库名/</code>。</li>
+        <li>以后改文件：进仓库点开 <code>index.html</code>，点铅笔图标编辑，或用 <b>Add file → Upload files</b> 重新上传同名文件覆盖，再 <b>Commit changes</b>，等一两分钟刷新网址即可。日常新增岗位不用动 GitHub，任何人打开网站点「免费上传岗位」投稿就行。</li>
+      </ol>
+    </div>
+
+    <div class="panel" style="margin-top:14px">
+      <h3 style="margin:0 0 14px;font-size:17px">哪些已完成，哪些仍需你配置</h3>
+      <ol class="steps">
+        <li><b>已实际完成（本文件内）：</b>取消专属上传限制，所有人免费投稿、无需账号付费注册；右上角按钮为「免费上传岗位」；有门槛 / 无门槛两大类与筛选、全国城市与岗位名称自由关键词搜索（搜不到显示「暂无收录」）、综合躺平指数排行榜、最新收录岗位、原五项评分权重与夯/天/地/玄/黄等级（50 分以上正式收录、低于 50 分拒绝）；防垃圾包括算术验证、蜜罐字段、链接与广告联系方式拦截、重复投稿拦截、提交冷却，以及数据库端重新算分和刷屏拦截；投稿结果以共享数据库实际返回为准，不存本机、不伪造成功。</li>
+        <li><b>仍需你本人配置（一次性，免费）：</b>按上面四步创建 Supabase 免费项目、执行建表 SQL、把 Project URL 与 anon 密钥填进本文件、部署到 GitHub Pages。原因是共享数据库必须归你本人所有，代码里不能预置别人的数据库。</li>
+        <li><b>当前检查结果：共享数据库未配置。</b>本文件里的 Project URL 和 anon 密钥为空，所以现在投稿不能真正保存，提交时会明确显示「没有保存」。所有人仍可浏览页面、填写表单和试算分数；填好配置并重新部署后，投稿才会真正写入共享数据库、被其他访客看到。</li>
+      </ol>
+    </div>
+  </section>
+
+  <footer>
+    <div class="hazard" aria-hidden="true" style="margin:0 0 20px"></div>
+    <p><b style="color:var(--muted)">数据说明：</b>档案库初始为空，没有演示岗位。岗位只分有门槛与无门槛两大类，页面只显示用户实际投稿到共享数据库的真实岗位；所有人都可以免费投稿，无需账号；岗位数据不保存在访客浏览器中，所有访客读取同一份共享数据。</p>
+    <p>本页是单个 index.html 文件，可直接用安卓手机浏览器打开，也可部署到 GitHub Pages；共享数据库配置方法见上方「共享数据库配置与部署」。</p>
+    <div class="f-actions">
+      <button class="btn btn-sm" type="button" id="btn-download">下载本页 index.html</button>
+      <button class="btn btn-sm" type="button" id="btn-refresh-2">刷新档案库</button>
+    </div>
+    <p class="mono" style="letter-spacing:.14em">躺平职业档案 · JOB ARCHIVE TERMINAL · v4.0</p>
+  </footer>
+</div>
+
+<dialog id="detail-dialog" aria-labelledby="dlg-title">
+  <div class="dlg-head">
+    <div>
+      <h3 id="dlg-title"></h3>
+      <div id="dlg-sub" style="color:var(--cyan);font-size:14px;font-weight:600;margin-top:3px"></div>
+    </div>
+    <button class="dlg-close" id="dlg-close" type="button" aria-label="关闭详情">✕</button>
+  </div>
+  <div class="dlg-body" id="dlg-body"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   共享数据库配置（Supabase 免费版）
+   配置方法见页面下方「共享数据库配置与部署」。
+   把你的 Project URL 和 anon public 密钥填到下面两行，
+   保存后重新部署，所有访客即可看到同一份岗位数据。
+   留空时页面如实显示「未配置」，档案库为空，投稿不会被保存，也不会存到本机冒充成功。
+   配置完成后所有人都能免费投稿，无需任何账号。
+   ============================================================ */
+var SUPABASE_CONFIG = {
+  url: "",      /* ← 填 Project URL，如 https://xxxx.supabase.co */
+  anonKey: ""   /* ← 填 anon public 密钥（不要填 service_role） */
+};
+
+/* ================= 评分配置（唯一数据源） ================= */
+var QUESTIONS = [
+  { key:"physical", name:"体力消耗", weight:0.30, hint:"上班时身体要出多少力？", options:[
+    { label:"几乎不需要体力，基本坐着", score:100 },
+    { label:"偶尔走动或站立", score:75 },
+    { label:"经常走动或长时间站立", score:50 },
+    { label:"经常搬运、体力劳动", score:25 } ] },
+  { key:"pressure", name:"工作压力", weight:0.25, hint:"任务、考核和催促带来的压力有多大？", options:[
+    { label:"几乎没有压力", score:100 },
+    { label:"偶尔有一些压力", score:75 },
+    { label:"经常有压力和任务催促", score:50 },
+    { label:"压力很大，经常焦虑或被考核", score:25 } ] },
+  { key:"social", name:"社交压力", weight:0.15, hint:"每天要跟多少人打交道？", options:[
+    { label:"几乎不用与人交流", score:100 },
+    { label:"偶尔和同事、客户交流", score:75 },
+    { label:"经常接待或沟通", score:50 },
+    { label:"持续面对大量人员，沟通负担大", score:25 } ] },
+  { key:"schedule", name:"时间规律", weight:0.15, hint:"作息和排班稳不稳定？", options:[
+    { label:"非常规律，基本不加班", score:100 },
+    { label:"基本规律，偶尔加班或调班", score:75 },
+    { label:"经常倒班、调班或加班", score:50 },
+    { label:"时间混乱，经常临时加班", score:25 } ] },
+  { key:"busy", name:"每天真正忙碌时间", weight:0.15, hint:"注意：是在岗时间里真正干活的时间，不是总工时。", options:[
+    { label:"1 小时以内", score:100 },
+    { label:"1—3 小时", score:80 },
+    { label:"3—5 小时", score:60 },
+    { label:"5—8 小时", score:40 },
+    { label:"8 小时以上，基本一直忙", score:20 } ] }
+];
+var GRADES = [
+  { name:"夯", min:90, max:100, cls:"" },
+  { name:"天", min:80, max:89, cls:"g-tian" },
+  { name:"地", min:70, max:79, cls:"g-di" },
+  { name:"玄", min:60, max:69, cls:"g-xuan" },
+  { name:"黄", min:50, max:59, cls:"g-huang" }
+];
+function calcScore(m){
+  var total = 0;
+  for (var i=0;i<QUESTIONS.length;i++) total += m[QUESTIONS[i].key] * QUESTIONS[i].weight;
+  return Math.round(total);
+}
+function gradeOf(score){
+  for (var i=0;i<GRADES.length;i++) if (score >= GRADES[i].min) return GRADES[i];
+  return null;
+}
+function optionLabel(key, score){
+  for (var i=0;i<QUESTIONS.length;i++) if (QUESTIONS[i].key===key){
+    var opts = QUESTIONS[i].options;
+    for (var j=0;j<opts.length;j++) if (opts[j].score===score) return opts[j].label;
+  }
+  return "";
+}
+function validMetrics(m){
+  if (!m || typeof m !== "object") return false;
+  for (var i=0;i<QUESTIONS.length;i++){
+    var q = QUESTIONS[i], ok = false;
+    for (var j=0;j<q.options.length;j++) if (q.options[j].score === m[q.key]) ok = true;
+    if (!ok) return false;
+  }
+  return true;
+}
+
+/* ================= 工具 ================= */
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function $(id){ return document.getElementById(id); }
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3000);
+}
+var CATEGORIES = ["有门槛","无门槛"];
+function categoryBadge(cat){
+  if (cat === "有门槛") return '<span class="badge cat-threshold">有门槛岗位</span>';
+  if (cat === "无门槛") return '<span class="badge cat-open">无门槛岗位</span>';
+  return '<span class="badge">门槛未标注</span>';
+}
+function gradeBadge(grade){
+  if (!grade) return "";
+  return '<span class="grade ' + grade.cls + '" title="' + grade.min + "—" + grade.max + ' 分">' + grade.name + "</span>";
+}
+function fmtDate(v){
+  if (!v) return "";
+  var d = new Date(v);
+  if (isNaN(d.getTime())) return String(v).slice(0,10);
+  var p = function(n){ return String(n).padStart(2,"0"); };
+  return d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate());
+}
+
+/* ================= 自由关键词匹配 ================= */
+function normText(s){
+  return String(s == null ? "" : s).toLowerCase().replace(/[\s　,，、;；|/\\_·\-—]+/g, "");
+}
+function matchKeywords(haystack, query){
+  var tokens = String(query || "").split(/[\s　,，、;；|/\\]+/).filter(function(t){ return t.trim(); });
+  if (!tokens.length) return true;
+  var hay = normText(haystack);
+  return tokens.every(function(t){
+    var n = normText(t);
+    if (!n) return true;
+    if (hay.indexOf(n) !== -1) return true;
+    /* 「北京市」也能匹配「北京」，反之亦然 */
+    if (n.length > 2 && n.slice(-1) === "市" && hay.indexOf(n.slice(0,-1)) !== -1) return true;
+    if (hay.length > 2 && hay.slice(-1) === "市" && hay.slice(0,-1).indexOf(n) !== -1) return true;
+    return false;
+  });
+}
+
+/* ================= 共享数据库状态 =================
+   jobs 初始为空，只填充从共享数据库真实读到的数据。
+   投稿不需要账号；防垃圾状态只保存在当前页面内存中。 */
+var db = {
+  configured: false,
+  connected: false,
+  loading: false,
+  error: "",
+  jobs: []
+};
+function configValid(){
+  var url = (SUPABASE_CONFIG.url || "").trim().replace(/\/+$/, "");
+  var key = (SUPABASE_CONFIG.anonKey || "").trim();
+  if (!url || !key) return null;
+  if (!/^https:\/\/[^\s]+$/.test(url)) return null;
+  return { url:url, anonKey:key };
+}
+function setDbStatus(kind, title, desc, statText){
+  var box = $("db-status");
+  box.className = "status" + (kind === "ok" ? " ok" : kind === "err" ? " err" : "");
+  $("db-status-title").textContent = title;
+  $("db-status-desc").textContent = desc;
+  $("stat-db").textContent = statText;
+}
+function apiFetch(path, options){
+  var cfg = configValid();
+  if (!cfg) return Promise.reject(new Error("共享数据库未配置"));
+  options = options || {};
+  var headers = {
+    "apikey": cfg.anonKey,
+    "Authorization": "Bearer " + (options.token || cfg.anonKey),
+    "Content-Type": "application/json"
+  };
+  if (options.prefer) headers["Prefer"] = options.prefer;
+  var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 15000) : null;
+  return fetch(cfg.url + path, {
+    method: options.method || "GET",
+    headers: headers,
+    body: options.body ? JSON.stringify(options.body) : undefined,
+    signal: ctrl ? ctrl.signal : undefined
+  }).then(function(res){
+    if (timer) clearTimeout(timer);
+    return res.text().then(function(text){
+      var data = null;
+      try{ data = text ? JSON.parse(text) : null; }catch(e){ data = null; }
+      if (!res.ok){
+        var msg = (data && (data.message || data.msg || data.error_description || data.error || data.hint)) ||
+          ("服务器返回 " + res.status);
+        throw new Error(msg);
+      }
+      return data;
+    });
+  }, function(err){
+    if (timer) clearTimeout(timer);
+    if (err && err.name === "AbortError") throw new Error("连接超时，请检查网络后重试");
+    throw new Error("无法连接共享数据库，请检查网络和配置的 Project URL");
+  });
+}
+function normalizeRow(row){
+  if (!row || !validMetrics(row.metrics)) return null;
+  var job = {
+    id: String(row.id),
+    title: row.title || "",
+    category: CATEGORIES.indexOf(row.category) !== -1 ? row.category : "",
+    industry: row.industry || "",
+    city: row.city || "",
+    educationReq: row.education_req || "",
+    certificateReq: row.certificate_req || "",
+    skillReq: row.skill_req || "",
+    experienceReq: row.experience_req || "",
+    hours: row.hours || "",
+    shift: row.shift || "",
+    income: row.income || "",
+    exp: row.experience || "",
+    pros: row.pros || "",
+    cons: row.cons || "",
+    metrics: row.metrics,
+    createdAt: row.created_at || ""
+  };
+  job.score = calcScore(job.metrics);
+  job.grade = gradeOf(job.score);
+  return job.grade ? job : null;
+}
+function loadJobs(showToast){
+  var cfg = configValid();
+  db.configured = !!cfg;
+  if (!cfg){
+    db.connected = false; db.jobs = []; db.error = "";
+    setDbStatus("warn", "共享数据库未配置",
+      "已检查：本文件尚未填入共享数据库的 Project URL 和 anon 密钥，所以现在不能真正保存投稿，档案库为空。按下方「共享数据库配置」完成配置并重新部署后，所有人免费投稿的岗位才会显示在这里，其他访客也能看到。",
+      "未配置");
+    updateUploadUI(); renderAll();
+    if (showToast) toast("共享数据库未配置，档案库为空");
+    return Promise.resolve();
+  }
+  if (db.loading) return Promise.resolve();
+  db.loading = true;
+  setDbStatus("warn", "正在连接共享数据库…", "正在读取全国岗位档案，请稍候。", "连接中");
+  return apiFetch("/rest/v1/jobs?select=*&order=created_at.desc").then(function(rows){
+    db.loading = false; db.connected = true; db.error = "";
+    db.jobs = (Array.isArray(rows) ? rows : []).map(normalizeRow).filter(Boolean);
+    setDbStatus("ok", "共享数据库已连接",
+      db.jobs.length
+        ? "已读取 " + db.jobs.length + " 份用户投稿的岗位档案，所有访客看到的是同一份数据；所有人都可以免费投稿。"
+        : "数据库已连接，目前还没有用户投稿，档案库为空，显示暂无收录。点右上角「免费上传岗位」即可成为第一份。",
+      "已连接");
+    updateUploadUI(); renderAll();
+    if (showToast) toast("档案库已刷新，共 " + db.jobs.length + " 份");
+  }).catch(function(err){
+    db.loading = false; db.connected = false; db.jobs = []; db.error = err.message;
+    setDbStatus("err", "共享数据库连接失败",
+      "错误信息：" + err.message + "。请检查 index.html 里的 Project URL、anon 密钥，以及建表 SQL 是否已在 Supabase 执行成功。连接恢复前档案库显示为空，不会用假数据填充。",
+      "连接失败");
+    updateUploadUI(); renderAll();
+    if (showToast) toast("连接失败：" + err.message);
+  });
+}
+
+/* ================= 卡片 / 排行渲染 ================= */
+function cardHTML(job){
+  return '<button type="button" class="card" data-open="' + esc(job.id) + '" aria-label="查看档案：' + esc(job.title) + '">' +
+    '<span class="score-box"><span class="score-num">' + job.score + '</span>' + gradeBadge(job.grade) +
+    '<span class="score-lab">躺平指数</span></span>' +
+    '<span class="card-main">' +
+      '<span class="card-title">' + esc(job.title) + "</span>" +
+      '<span class="card-sub" style="display:block">' + esc(job.industry) + " · " + esc(job.city) + "</span>" +
+      '<span class="meta">' +
+        '<span><span class="k">工时</span> <b>' + esc(job.hours) + "</b></span>" +
+        '<span><span class="k">排班</span> <b>' + esc(job.shift) + "</b></span>" +
+        '<span><span class="k">月收入</span> <b>' + esc(job.income) + "</b></span>" +
+        '<span><span class="k">真忙</span> <b>' + esc(optionLabel("busy", job.metrics.busy)) + "</b></span>" +
+      "</span>" +
+      '<span class="badges">' + categoryBadge(job.category) + '<span class="badge source">用户投稿</span>' +
+        '<span class="badge">' + esc(fmtDate(job.createdAt)) + " 收录</span></span>" +
+    "</span></button>";
+}
+var activeGrade = "全部";
+var activeCategory = "全部";
+function renderArchive(){
+  var kw = $("q-title").value.trim();
+  var city = $("q-city").value.trim();
+  var sort = $("q-sort").value;
+  var list = db.jobs.filter(function(j){
+    if (activeCategory !== "全部" && j.category !== activeCategory) return false;
+    if (activeGrade !== "全部" && (!j.grade || j.grade.name !== activeGrade)) return false;
+    if (!matchKeywords(j.title + " " + j.industry, kw)) return false;
+    if (!matchKeywords(j.city, city)) return false;
+    return true;
+  });
+  list.sort(function(a,b){
+    if (sort === "score-asc") return a.score - b.score;
+    if (sort === "newest") return String(b.createdAt).localeCompare(String(a.createdAt));
+    return b.score - a.score || String(b.createdAt).localeCompare(String(a.createdAt));
+  });
+  $("archive-grid").innerHTML = list.map(cardHTML).join("");
+  $("archive-empty").hidden = list.length > 0;
+  if (!list.length){
+    $("archive-empty-desc").textContent = !db.configured
+      ? "共享数据库尚未配置，档案库为空。完成下方配置后，所有人免费投稿的真实岗位会显示在这里。"
+      : !db.connected
+        ? "共享数据库连接失败，暂时读不到岗位数据。恢复连接后点「刷新档案库」。"
+        : (kw || city || activeGrade !== "全部" || activeCategory !== "全部")
+          ? "没有找到符合条件的岗位档案，换个关键词试试。"
+          : "还没有用户投稿任何岗位档案，点右上角「免费上传岗位」免费投稿。";
+  }
+  $("result-line").textContent = list.length
+    ? "> 共找到 " + list.length + " 份档案" +
+      (kw ? " · 岗位含「" + kw + "」" : "") + (city ? " · 城市含「" + city + "」" : "") +
+      (activeCategory !== "全部" ? " · " + activeCategory + "岗位" : "") +
+      (activeGrade !== "全部" ? " · 等级「" + activeGrade + "」" : "")
+    : "> 暂无收录";
+}
+function renderRanking(){
+  var list = db.jobs.slice().sort(function(a,b){ return b.score - a.score; }).slice(0,10);
+  $("rank-list").innerHTML = list.map(function(j,i){
+    return '<button type="button" class="rank-row" data-open="' + esc(j.id) + '" aria-label="第 ' + (i+1) + " 名：" + esc(j.title) + '">' +
+      '<span class="rank-no">' + String(i+1).padStart(2,"0") + "</span>" +
+      '<span class="rank-main"><span class="rank-title">' + esc(j.title) + "</span> " + gradeBadge(j.grade) +
+      '<span class="rank-sub" style="display:block">' + esc(j.category ? j.category + "岗位 · " : "") + esc(j.industry) + " · " + esc(j.city) + " · 用户投稿</span>" +
+      '<span class="rank-bar"><i style="width:' + j.score + '%"></i></span></span>' +
+      '<span class="rank-score">' + j.score + "</span></button>";
+  }).join("");
+  $("rank-empty").hidden = list.length > 0;
+}
+function renderLatest(){
+  var list = db.jobs.slice()
+    .sort(function(a,b){ return String(b.createdAt).localeCompare(String(a.createdAt)); }).slice(0,6);
+  $("latest-grid").innerHTML = list.map(cardHTML).join("");
+  $("latest-empty").hidden = list.length > 0;
+}
+function renderStats(){
+  var cities = {}, top = 0;
+  db.jobs.forEach(function(j){ cities[j.city] = true; if (j.score > top) top = j.score; });
+  $("stat-total").textContent = db.jobs.length;
+  $("stat-cities").textContent = Object.keys(cities).length;
+  $("stat-top").textContent = top;
+  $("count-threshold").textContent = db.jobs.filter(function(j){ return j.category === "有门槛"; }).length;
+  $("count-open").textContent = db.jobs.filter(function(j){ return j.category === "无门槛"; }).length;
+}
+function renderAll(){ renderStats(); renderArchive(); renderRanking(); renderLatest(); }
+
+/* ================= 详情弹窗 ================= */
+var dialog = $("detail-dialog");
+function openDetail(id){
+  var job = null;
+  db.jobs.forEach(function(j){ if (j.id === id) job = j; });
+  if (!job) return;
+  $("dlg-title").textContent = job.title;
+  $("dlg-sub").textContent = (job.category ? job.category + "岗位 · " : "") + job.industry + " · " + job.city;
+  var metricsHTML = QUESTIONS.map(function(q){
+    var s = job.metrics[q.key];
+    return '<div class="metric"><div class="metric-top"><span class="mn">' + q.name +
+      ' <span style="color:var(--faint);font-weight:400">权重 ' + Math.round(q.weight*100) + '%</span></span>' +
+      '<span class="mv">' + s + " 分</span></div>" +
+      '<div class="mo">' + esc(optionLabel(q.key, s)) + "</div>" +
+      '<div class="metric-bar"><i style="width:' + s + '%"></i></div></div>';
+  }).join("");
+  var formula = QUESTIONS.map(function(q){
+    return job.metrics[q.key] + "×" + Math.round(q.weight*100) + "%";
+  }).join(" + ");
+  $("dlg-body").innerHTML =
+    '<div class="dlg-score"><div><div style="font-size:12px;letter-spacing:.16em;color:var(--muted)">综合躺平指数</div>' +
+    '<div class="n">' + job.score + '</div></div>' + gradeBadge(job.grade) +
+    '<div class="badges" style="margin:0">' + categoryBadge(job.category) + '<span class="badge source">用户投稿</span>' +
+    '<span class="badge">' + esc(fmtDate(job.createdAt)) + ' 收录</span></div></div>' +
+    '<div class="kv">' +
+      '<div><div class="k">岗位类别</div><div class="v">' + esc(job.category ? job.category + "岗位" : "未标注") + "</div></div>" +
+      '<div><div class="k">学历要求</div><div class="v">' + esc(job.educationReq || (job.category === "无门槛" ? "无特殊准入要求" : "未填写")) + "</div></div>" +
+      '<div><div class="k">资格证要求</div><div class="v">' + esc(job.certificateReq || (job.category === "无门槛" ? "无特殊准入要求" : "未填写")) + "</div></div>" +
+      '<div><div class="k">技能要求</div><div class="v">' + esc(job.skillReq || (job.category === "无门槛" ? "无特殊准入要求" : "未填写")) + "</div></div>" +
+      '<div><div class="k">工作经验要求</div><div class="v">' + esc(job.experienceReq || (job.category === "无门槛" ? "无特殊准入要求" : "未填写")) + "</div></div>" +
+      '<div><div class="k">每天工作时间（只展示）</div><div class="v">' + esc(job.hours) + "</div></div>" +
+      '<div><div class="k">排班情况（只展示）</div><div class="v">' + esc(job.shift) + "</div></div>" +
+      '<div><div class="k">月收入（只展示）</div><div class="v">' + esc(job.income) + "</div></div>" +
+      '<div><div class="k">每天真正忙碌时间</div><div class="v">' + esc(optionLabel("busy", job.metrics.busy)) + "</div></div>" +
+    "</div>" +
+    "<h4 style='margin:0 0 12px;font-size:15px;color:var(--cyan);letter-spacing:.06em'>五项评分明细</h4>" + metricsHTML +
+    '<div class="formula" style="margin-top:6px">' + formula + " = <b>" + job.score + " 分</b>（四舍五入）</div>" +
+    (job.exp ? '<div class="dlg-sec"><h4>工作体验</h4><p>' + esc(job.exp) + "</p></div>" : "") +
+    (job.pros ? '<div class="dlg-sec"><h4>岗位优点</h4><p>' + esc(job.pros) + "</p></div>" : "") +
+    (job.cons ? '<div class="dlg-sec"><h4>岗位缺点</h4><p>' + esc(job.cons) + "</p></div>" : "");
+  if (typeof dialog.showModal === "function") dialog.showModal();
+  else dialog.setAttribute("open","");
+}
+$("dlg-close").addEventListener("click", function(){ dialog.close(); });
+dialog.addEventListener("click", function(e){
+  if (e.target === dialog) dialog.close();
+});
+document.addEventListener("click", function(e){
+  var el = e.target.closest ? e.target.closest("[data-open]") : null;
+  if (el) openDetail(el.getAttribute("data-open"));
+});
+
+/* ================= 两大类筛选 chips + 类别卡 ================= */
+function setCategoryFilter(cat){
+  activeCategory = cat;
+  Array.prototype.forEach.call($("category-chips").querySelectorAll(".chip"), function(c){
+    c.setAttribute("aria-pressed", String(c.getAttribute("data-category") === cat));
+  });
+  renderArchive();
+}
+(function(){
+  var names = ["全部"].concat(CATEGORIES);
+  $("category-chips").innerHTML = names.map(function(n){
+    return '<button type="button" class="chip" data-category="' + n + '" aria-pressed="' +
+      (n === "全部") + '">' + (n === "全部" ? "全部岗位" : n + "岗位") + "</button>";
+  }).join("");
+  $("category-chips").addEventListener("click", function(e){
+    var btn = e.target.closest ? e.target.closest("[data-category]") : null;
+    if (btn) setCategoryFilter(btn.getAttribute("data-category"));
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-cat-filter]"), function(card){
+    card.addEventListener("click", function(){
+      setCategoryFilter(card.getAttribute("data-cat-filter"));
+      $("archive").scrollIntoView({ behavior:"smooth" });
+    });
+  });
+})();
+
+/* ================= 等级筛选 chips ================= */
+(function(){
+  var names = ["全部"].concat(GRADES.map(function(g){ return g.name; }));
+  $("grade-chips").innerHTML = names.map(function(n){
+    return '<button type="button" class="chip" data-grade="' + n + '" aria-pressed="' +
+      (n === "全部") + '">' + (n === "全部" ? "全部等级" : n + " 级") + "</button>";
+  }).join("");
+  $("grade-chips").addEventListener("click", function(e){
+    var btn = e.target.closest ? e.target.closest("[data-grade]") : null;
+    if (!btn) return;
+    activeGrade = btn.getAttribute("data-grade");
+    Array.prototype.forEach.call(this.querySelectorAll(".chip"), function(c){
+      c.setAttribute("aria-pressed", String(c === btn));
+    });
+    renderArchive();
+  });
+})();
+
+/* ================= 搜索 ================= */
+$("search-form").addEventListener("submit", function(e){ e.preventDefault(); renderArchive(); });
+["q-title","q-city"].forEach(function(id){ $(id).addEventListener("input", renderArchive); });
+$("q-sort").addEventListener("change", renderArchive);
+function resetSearch(){
+  $("q-title").value = ""; $("q-city").value = ""; $("q-sort").value = "score-desc";
+  activeGrade = "全部"; activeCategory = "全部";
+  Array.prototype.forEach.call($("category-chips").querySelectorAll(".chip"), function(c){
+    c.setAttribute("aria-pressed", String(c.getAttribute("data-category") === "全部"));
+  });
+  Array.prototype.forEach.call($("grade-chips").querySelectorAll(".chip"), function(c){
+    c.setAttribute("aria-pressed", String(c.getAttribute("data-grade") === "全部"));
+  });
+  renderArchive();
+}
+$("btn-reset-search").addEventListener("click", function(){ resetSearch(); toast("筛选已重置"); });
+$("btn-empty-reset").addEventListener("click", resetSearch);
+$("btn-refresh").addEventListener("click", function(){ loadJobs(true); });
+$("btn-refresh-2").addEventListener("click", function(){ loadJobs(true); });
+
+/* ================= 问卷生成 + 实时试算 ================= */
+$("questionnaire").innerHTML = QUESTIONS.map(function(q, qi){
+  var opts = q.options.map(function(o){
+    return '<label class="opt"><input type="radio" name="q-' + q.key + '" value="' + o.score + '">' +
+      '<span class="opt-text">' + esc(o.label) + '</span><span class="opt-score">' + o.score + " 分</span></label>";
+  }).join("");
+  return '<fieldset class="q-group" id="group-' + q.key + '"><legend>' + (qi+1) + ". " + q.name +
+    ' <span class="w">权重 ' + Math.round(q.weight*100) + '%</span></legend>' +
+    '<p class="q-hint">' + esc(q.hint) + '</p><div class="opts' + (q.options.length > 4 ? " cols1" : "") + '">' + opts + "</div></fieldset>";
+}).join("");
+
+function readMetrics(){
+  var m = {}, done = 0;
+  QUESTIONS.forEach(function(q){
+    var checked = document.querySelector('input[name="q-' + q.key + '"]:checked');
+    if (checked){ m[q.key] = Number(checked.value); done++; }
+  });
+  return { metrics:m, done:done };
+}
+function updatePreview(){
+  var r = readMetrics();
+  var scoreEl = $("preview-score"), gradeEl = $("preview-grade"), noteEl = $("preview-note");
+  if (r.done < QUESTIONS.length){
+    scoreEl.textContent = "--"; gradeEl.hidden = true; gradeEl.textContent = "";
+    noteEl.textContent = "已选 " + r.done + " / 5 项，选完五项问卷后实时算出指数和等级。";
+    return;
+  }
+  var score = calcScore(r.metrics), grade = gradeOf(score);
+  scoreEl.textContent = score;
+  if (grade){
+    gradeEl.hidden = false; gradeEl.className = "grade " + grade.cls; gradeEl.textContent = grade.name;
+    noteEl.textContent = "等级「" + grade.name + "」（" + grade.min + "—" + grade.max + " 分），达到收录标准。" +
+      (db.configured
+        ? "提交并经共享数据库确认保存后，正式进入岗位档案库。"
+        : "但共享数据库尚未配置，现在提交不会被保存，页面会明确提示。");
+  } else {
+    gradeEl.hidden = true; gradeEl.textContent = "";
+    noteEl.textContent = "低于 50 分，未达到收录标准，不会进入正式岗位档案库，也不会写入共享数据库。";
+  }
+}
+$("questionnaire").addEventListener("change", function(e){
+  var fs = e.target.closest ? e.target.closest(".q-group") : null;
+  if (fs) fs.classList.remove("invalid");
+  updatePreview();
+});
+
+/* ================= 投稿入口状态：所有人可用，无需账号 ================= */
+function updateUploadUI(){
+  $("upload-fieldset").disabled = false;
+  updatePreview();
+}
+
+/* ================= 类别选择提示 ================= */
+function selectedCategory(){
+  var c = document.querySelector('input[name="f-category"]:checked');
+  return c ? c.value : "";
+}
+function updateCategoryHint(){
+  var cat = selectedCategory();
+  $("category-hint").textContent = cat === "无门槛"
+    ? "已选无门槛岗位：下面四项准入要求可留空，留空会自动标注「无特殊准入要求」。"
+    : cat === "有门槛"
+      ? "已选有门槛岗位：请在下面填写具体准入要求，学历 / 资格证 / 技能 / 工作经验至少填一项。"
+      : "只要岗位存在明确的必要准入条件，就选「有门槛岗位」，并在下面填写具体要求（至少填一项）。";
+}
+Array.prototype.forEach.call(document.querySelectorAll('input[name="f-category"]'), function(r){
+  r.addEventListener("change", updateCategoryHint);
+});
+
+/* ================= 基本防垃圾（免费、无需注册） =================
+   页面层：算术验证、蜜罐、成功后 60 秒冷却、
+   链接/广告联系方式拦截、重复内容拦截。
+   数据库层还会重新算分并拦截刷屏，见配置区 SQL。 */
+var lastSubmitAt = 0;
+var captchaAnswer = null;
+function newCaptcha(){
+  var a = 2 + Math.floor(Math.random() * 8);
+  var b = 2 + Math.floor(Math.random() * 8);
+  if (Math.random() < 0.5){
+    captchaAnswer = a + b;
+    $("captcha-question").textContent = a + " + " + b + " = ?";
+  } else {
+    if (b > a){ var t = a; a = b; b = t; }
+    captchaAnswer = a - b;
+    $("captcha-question").textContent = a + " − " + b + " = ?";
+  }
+  $("f-captcha").value = "";
+  $("f-captcha").classList.remove("invalid");
+}
+$("btn-captcha-refresh").addEventListener("click", newCaptcha);
+function spamProblem(allText, title, city, exp){
+  if ($("f-website").value.trim()) return "检测到异常提交，已拦截。";
+  var wait = Math.ceil((60000 - (Date.now() - lastSubmitAt)) / 1000);
+  if (lastSubmitAt && wait > 0) return "刚投稿成功，请 " + wait + " 秒后再投下一份，避免刷屏。";
+  var answer = parseInt($("f-captcha").value.trim(), 10);
+  if (isNaN(answer) || answer !== captchaAnswer){
+    $("f-captcha").classList.add("invalid");
+    return "算术验证不正确，请重新计算后再提交。";
+  }
+  if (/(https?:\/\/|www\.|[a-z0-9-]+\.(com|cn|net|org|xyz|top|vip))/i.test(allText))
+    return "投稿内容不能包含链接，请删掉链接后再提交。";
+  if (/(微信号|加微信|加\s*[vV]|QQ[:： ]*\d{5,}|1[3-9]\d{9})/.test(allText))
+    return "投稿内容不能留微信、QQ、手机号等广告联系方式，请删掉后再提交。";
+  if (/(.)\1{9,}/.test(exp)) return "工作体验内容异常，请填写真实体验。";
+  var dup = db.jobs.some(function(j){
+    return j.title.toLowerCase() === title.toLowerCase() &&
+      j.city.toLowerCase() === city.toLowerCase() && j.exp === exp;
+  });
+  if (dup) return "相同岗位档案已经在档案库里了，请勿重复投稿。";
+  return "";
+}
+
+/* ================= 全员免费投稿 ================= */
+var REQUIRED = [
+  ["f-title","岗位名称"],["f-industry","所属行业"],["f-city","所在城市"],
+  ["f-hours","每天工作时间"],["f-shift","排班情况"],["f-income","月收入"],["f-exp","工作体验"]
+];
+$("submit-form").addEventListener("submit", function(e){
+  e.preventDefault();
+  var panel = $("result-panel");
+  var missing = [];
+  REQUIRED.forEach(function(pair){
+    var el = $(pair[0]);
+    var bad = !el.value.trim();
+    el.classList.toggle("invalid", bad);
+    if (bad) missing.push(pair[1]);
+  });
+  if ($("f-title").value.trim() && $("f-title").value.trim().length < 2){
+    $("f-title").classList.add("invalid"); missing.push("岗位名称（至少 2 个字）");
+  }
+  if ($("f-exp").value.trim() && $("f-exp").value.trim().length < 5){
+    $("f-exp").classList.add("invalid"); missing.push("工作体验（至少 5 个字）");
+  }
+  var category = selectedCategory();
+  if (!category) missing.push("岗位类别（有门槛 / 无门槛二选一）");
+  var reqVals = ["f-education","f-certificate","f-skill","f-experience-req"]
+    .map(function(id){ return $(id).value.trim(); });
+  if (category === "有门槛" && !reqVals.some(Boolean))
+    missing.push("准入要求（有门槛岗位至少填一项：学历 / 资格证 / 技能 / 工作经验）");
+  var r = readMetrics();
+  QUESTIONS.forEach(function(q){
+    var bad = !(q.key in r.metrics);
+    $("group-" + q.key).classList.toggle("invalid", bad);
+    if (bad) missing.push("问卷「" + q.name + "」");
+  });
+  var err = $("form-error");
+  if (missing.length){
+    err.textContent = "还差这些没填：" + missing.join("、") + "。补齐后再提交。";
+    err.classList.add("show");
+    var firstBad = document.querySelector(".input.invalid, .q-group.invalid");
+    if (firstBad) firstBad.scrollIntoView({ behavior:"smooth", block:"center" });
+    else $("group-category").scrollIntoView({ behavior:"smooth", block:"center" });
+    return;
+  }
+  err.classList.remove("show");
+
+  var score = calcScore(r.metrics), grade = gradeOf(score);
+  if (!grade){
+    panel.className = "result-panel show rejected";
+    panel.innerHTML = "<h3>综合躺平指数 " + score + " 分 · 未进入正式档案库</h3>" +
+      "<p>低于 50 分的岗位不进入正式收录库，所以这份投稿没有写入共享数据库，其他访客也不会看到。如果实际情况和所选选项有出入，可以改一下问卷再算。</p>" +
+      '<div class="result-actions"><button class="btn btn-sm" type="button" id="btn-retry">修改问卷重新计算</button></div>';
+    panel.scrollIntoView({ behavior:"smooth", block:"center" });
+    $("btn-retry").addEventListener("click", function(){
+      $("questionnaire").scrollIntoView({ behavior:"smooth", block:"start" });
+    });
+    toast("指数 " + score + " 分，未达到 50 分收录标准，未投稿");
+    return;
+  }
+
+  var noReq = category === "无门槛" ? "无特殊准入要求" : "";
+  var payload = {
+    title: $("f-title").value.trim(),
+    category: category,
+    industry: $("f-industry").value.trim(),
+    city: $("f-city").value.trim(),
+    education_req: reqVals[0] || noReq,
+    certificate_req: reqVals[1] || noReq,
+    skill_req: reqVals[2] || noReq,
+    experience_req: reqVals[3] || noReq,
+    hours: $("f-hours").value.trim(),
+    shift: $("f-shift").value.trim(),
+    income: $("f-income").value.trim(),
+    experience: $("f-exp").value.trim(),
+    pros: $("f-pros").value.trim(),
+    cons: $("f-cons").value.trim(),
+    metrics: r.metrics,
+    score: score,
+    grade: grade.name
+  };
+
+  var problem = spamProblem(
+    [payload.title, payload.industry, payload.city, payload.education_req,
+     payload.certificate_req, payload.skill_req, payload.experience_req,
+     payload.experience, payload.pros, payload.cons].join(" "),
+    payload.title, payload.city, payload.experience);
+  if (problem){
+    err.textContent = problem;
+    err.classList.add("show");
+    err.scrollIntoView({ behavior:"smooth", block:"center" });
+    toast(problem);
+    return;
+  }
+
+  if (!db.configured){
+    panel.className = "result-panel show failed";
+    panel.innerHTML = "<h3>投稿没有保存：共享数据库未配置</h3>" +
+      "<p>已检查本文件：共享数据库的 Project URL 和 anon 密钥仍为空，所以这份 " + score +
+      " 分（等级「" + grade.name + "」）投稿没有写入任何数据库，也没有只存在本机，其他访客看不到。" +
+      "按下方「共享数据库配置与部署」完成一次性免费配置并重新部署后，所有人即可真正免费投稿。</p>" +
+      '<div class="result-actions"><a class="btn btn-primary btn-sm" href="#config">查看数据库配置步骤</a></div>';
+    panel.scrollIntoView({ behavior:"smooth", block:"center" });
+    toast("共享数据库未配置，投稿没有保存");
+    return;
+  }
+
+  var btn = $("btn-submit");
+  btn.disabled = true; btn.textContent = "正在提交到共享数据库…";
+  apiFetch("/rest/v1/jobs", {
+    method:"POST", prefer:"return=representation", body:payload
+  }).then(function(rows){
+    btn.disabled = false; btn.textContent = "免费提交到共享数据库";
+    var saved = Array.isArray(rows) && rows.length ? normalizeRow(rows[0]) : null;
+    if (!saved) throw new Error("服务器未返回已保存的档案，请刷新档案库确认");
+    lastSubmitAt = Date.now();
+    newCaptcha();
+    db.jobs.unshift(saved);
+    db.connected = true;
+    setDbStatus("ok", "共享数据库已连接",
+      "已读取 " + db.jobs.length + " 份用户投稿的岗位档案，所有访客看到的是同一份数据；所有人都可以免费投稿。", "已连接");
+    renderAll();
+    panel.className = "result-panel show";
+    panel.innerHTML = "<h3>投稿成功 · 已正式进入岗位档案库</h3>" +
+      "<p>「" + esc(saved.title) + "」（" + esc(saved.city) + " · " + esc(saved.category) +
+      "岗位）综合躺平指数 <b>" + saved.score + " 分</b>，等级「" + saved.grade.name +
+      "」，已由共享数据库确认保存。所有访问网站的人刷新页面后都能看到这份档案。</p>" +
+      '<div class="result-actions">' +
+      '<button class="btn btn-primary btn-sm" type="button" id="btn-view-new">查看这份档案</button>' +
+      '<a class="btn btn-sm" href="#archive">看全国岗位档案库</a>' +
+      '<button class="btn btn-sm btn-ghost" type="button" id="btn-again">再投稿一份</button></div>';
+    panel.scrollIntoView({ behavior:"smooth", block:"center" });
+    $("btn-view-new").addEventListener("click", function(){ openDetail(saved.id); });
+    $("btn-again").addEventListener("click", clearForm);
+    toast("投稿成功：" + saved.score + " 分 · " + saved.grade.name + " 级，已进入档案库");
+  }).catch(function(err2){
+    btn.disabled = false; btn.textContent = "免费提交到共享数据库";
+    newCaptcha();
+    panel.className = "result-panel show failed";
+    panel.innerHTML = "<h3>投稿失败，没有保存</h3><p>共享数据库返回错误：" + esc(err2.message) +
+      "。这份投稿没有被保存，也没有存在本机。请根据错误信息检查内容、建表 SQL 和网络后，重新完成算术验证再提交。</p>";
+    panel.scrollIntoView({ behavior:"smooth", block:"center" });
+    toast("投稿失败：" + err2.message);
+  });
+});
+function clearForm(){
+  $("submit-form").reset();
+  REQUIRED.forEach(function(pair){ $(pair[0]).classList.remove("invalid"); });
+  QUESTIONS.forEach(function(q){ $("group-" + q.key).classList.remove("invalid"); });
+  $("form-error").classList.remove("show");
+  updateCategoryHint();
+  newCaptcha();
+  $("result-panel").className = "result-panel";
+  $("result-panel").innerHTML = "";
+  updatePreview();
+  $("upload").scrollIntoView({ behavior:"smooth" });
+}
+$("btn-clear-form").addEventListener("click", clearForm);
+REQUIRED.forEach(function(pair){
+  $(pair[0]).addEventListener("input", function(){ this.classList.remove("invalid"); });
+});
+
+/* ================= 规则区渲染 ================= */
+$("weight-list").innerHTML = QUESTIONS.map(function(q){
+  return '<div class="weight-row"><span class="wn">' + q.name + '</span><span class="wv">' +
+    Math.round(q.weight*100) + '%</span><span class="weight-bar"><i style="width:' +
+    Math.round(q.weight*100) + '%"></i></span></div>';
+}).join("");
+$("tier-grid").innerHTML = GRADES.map(function(g){
+  return '<div class="tier">' + gradeBadge(g) + '<div class="range">' + g.min + "—" + g.max + " 分</div></div>";
+}).join("") +
+  '<div class="tier"><span class="grade" style="background:#3a2328;color:#ff8b96">拒</span><div class="range">低于 50 分<br>不收录</div></div>';
+
+/* ================= 复制 / 下载 ================= */
+function copyText(text, okMsg){
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try{ ok = document.execCommand("copy"); }catch(e){ ok = false; }
+    ta.remove();
+    toast(ok ? okMsg : "复制失败，请长按代码块手动复制");
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, fallback);
+  } else fallback();
+}
+$("btn-copy-sql").addEventListener("click", function(){
+  copyText($("sql-code").textContent, "建表 SQL 已复制，直接在 Supabase SQL Editor 里整段执行");
+});
+$("btn-copy-config").addEventListener("click", function(){
+  copyText($("config-code").textContent, "配置代码片段已复制");
+});
+$("btn-download").addEventListener("click", function(){
+  var html = "<!doctype html>\n" + document.documentElement.outerHTML;
+  var url = URL.createObjectURL(new Blob([html], { type:"text/html;charset=utf-8" }));
+  var a = document.createElement("a");
+  a.href = url; a.download = "index.html";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  toast("已下载 index.html，填好数据库配置后即可部署");
+});
+
+/* ================= 初始化：空库起步，只读共享数据库 ================= */
+renderAll();
+newCaptcha();
+updateUploadUI();
+loadJobs(false);
+</script>
+</body>
+</html>
