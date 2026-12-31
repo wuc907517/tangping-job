@@ -320,7 +320,7 @@
         <div class="st-title" id="db-status-title">共享数据库未配置</div>
         <div class="st-desc" id="db-status-desc">已检查：本文件尚未填入共享数据库的 Project URL 和 anon 密钥，所以现在不能真正保存投稿，档案库为空。按下方「共享数据库配置」完成配置并重新部署后，所有人投稿的岗位才会显示在这里。</div>
       </div>
-      <a class="btn btn-sm" href="#config">查看配置步骤</a>
+      
     </div>
     <div class="hazard" aria-hidden="true"></div>
   </div>
@@ -332,7 +332,7 @@
     <a href="#latest"><span class="no">04</span>最新收录岗位</a>
     <a href="#upload"><span class="no">05</span>免费上传岗位</a>
     <a href="#rules"><span class="no">06</span>评分规则说明</a>
-    <a href="#config"><span class="no">07</span>数据库与部署配置</a>
+    <a href="#board"><span class="no">07</span>留言交流</a>
   </nav>
 
   <!-- ===== 两大类 ===== -->
@@ -531,6 +531,16 @@
   </section>
 
   <!-- ===== 规则 ===== -->
+  <section id="board">
+    <div class="sec-head"><h2>留言交流</h2></div>
+    <form id="msg-form" class="panel">
+      <div class="field"><label for="m-name">昵称（可不填）</label><input class="input" id="m-name" maxlength="20"></div>
+      <div class="field" style="margin-top:10px"><label for="m-text">留言</label><textarea class="input" id="m-text" minlength="2" maxlength="500" required placeholder="请勿留链接或联系方式"></textarea></div>
+      <button class="btn btn-primary" type="submit" id="m-btn" style="margin-top:12px">发布留言</button>
+    </form>
+    <div id="msg-list" style="margin-top:14px"></div>
+  </section>
+
   <section id="rules">
     <div class="sec-head"><h2>评分规则说明</h2><span class="en">SCORING PROTOCOL</span></div>
     <p class="sec-desc">满分 100 分，只用五项指标，不增加第六项。分数越高代表越轻松、越能躺平。</p>
@@ -555,7 +565,7 @@
   </section>
 
   <!-- ===== 共享数据库配置 ===== -->
-  <section id="config">
+  <section id="config" hidden>
     <div class="sec-head"><h2>共享数据库配置与部署</h2><span class="en">SUPABASE SETUP</span></div>
     <p class="sec-desc">本页使用免费的 Supabase（Postgres 数据库）作为全国共享数据库。岗位数据不保存在访客浏览器里：所有人打开网站时都从同一张数据库表读取，所有人也都可以免费新增投稿，不需要任何账号；但数据库不开放修改和删除，投稿写入前还会由数据库再次校验分数、拦截链接广告、重复内容和刷屏。下面是一次性配置，做完后把两个值填进本文件再部署即可。<b>当前检查结果：本文件里的 Project URL 和 anon 密钥仍为空，共享数据库尚未配置成功。</b></p>
 
@@ -833,8 +843,8 @@ create policy "jobs_public_insert" on public.jobs
    配置完成后所有人都能免费投稿，无需任何账号。
    ============================================================ */
 var SUPABASE_CONFIG = {
-  url: "",      /* ← 填 Project URL，如 https://xxxx.supabase.co */
-  anonKey: ""   /* ← 填 anon public 密钥（不要填 service_role） */
+  url: "https://ougcdutifhrflyozvwzn.supabase.co",      /* ← 填 Project URL，如 https://xxxx.supabase.co */
+  anonKey: "sb_publishable_VsWpt0YEvxeYKQOpWQwfxQ_fS7YTrHQ"   /* ← 填 anon public 密钥（不要填 service_role） */
 };
 
 /* ================= 评分配置（唯一数据源） ================= */
@@ -1587,6 +1597,27 @@ renderAll();
 newCaptcha();
 updateUploadUI();
 loadJobs(false);
+
+/* 留言板 */
+function loadMessages(){
+  apiFetch("/rest/v1/messages?select=*&order=created_at.desc&limit=50").then(function(rows){
+    $("msg-list").innerHTML = rows.length ? rows.map(function(m){
+      return '<div class="panel" style="margin-bottom:10px;overflow-wrap:anywhere"><b>' + esc(m.nickname) + '</b> · ' + esc(fmtDate(m.created_at)) +
+        '<div style="margin-top:6px;white-space:pre-wrap">' + esc(m.content) + '</div></div>';
+    }).join("") : "还没有留言。";
+  }).catch(function(){ $("msg-list").textContent = "留言加载失败，请刷新重试。"; });
+}
+$("msg-form").addEventListener("submit", function(e){
+  e.preventDefault();
+  var text = $("m-text").value.trim(), name = $("m-name").value.trim();
+  if (text.length < 2) return toast("留言至少 2 个字");
+  $("m-btn").disabled = true;
+  apiFetch("/rest/v1/messages", { method:"POST", prefer:"return=minimal", body:{ content:text, nickname:name || "匿名" } })
+    .then(function(){ $("m-text").value = ""; toast("留言已发布"); loadMessages(); })
+    .catch(function(err){ toast("发布失败：" + err.message); })
+    .then(function(){ $("m-btn").disabled = false; });
+});
+loadMessages();
 </script>
 </body>
 </html>
