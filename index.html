@@ -420,7 +420,7 @@
   <!-- ===== 免费上传岗位（所有人） ===== -->
   <section id="upload">
     <div class="sec-head"><h2>免费上传岗位</h2><span class="en">FREE SUBMISSION · NO ACCOUNT</span></div>
-    <p class="sec-desc">所有访问网站的人都可以免费投稿，不需要管理员账号，不需要注册会员，也不需要付费。填写岗位名称、必须二选一的有门槛 / 无门槛、所在城市、所属行业（自由填写）、学历 / 资格证 / 技能 / 工作经验要求、工时排班收入、五项评分与工作体验即可提交。综合躺平指数 <b>50 分以上</b>正式进入岗位档案库，低于 50 分不进入。投稿只有在共享数据库真正返回保存结果后才算成功；数据库未配置或保存失败时，页面会如实显示没有保存，不会只存在本机、也不会假装成功。</p>
+    <p class="sec-desc">所有访问网站的人都可以免费投稿，不需要管理员账号，不需要注册会员，也不需要付费。填写岗位名称、公司名称、必须二选一的有门槛 / 无门槛、所在城市、所属行业（自由填写）、学历 / 资格证 / 技能 / 工作经验要求、工时排班收入、五项评分与工作体验即可提交。综合躺平指数 <b>50 分以上</b>正式进入岗位档案库，低于 50 分不进入。投稿只有在共享数据库真正返回保存结果后才算成功；数据库未配置或保存失败时，页面会如实显示没有保存，不会只存在本机、也不会假装成功。</p>
 
     <form id="submit-form" class="panel" novalidate>
       <fieldset id="upload-fieldset">
@@ -428,6 +428,10 @@
           <div class="field">
             <label for="f-title">岗位名称 <span class="req">*</span></label>
             <input class="input" id="f-title" maxlength="40" placeholder="自由填写任意岗位名称" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="f-company">公司名称 <span class="req">*</span></label>
+            <input class="input" id="f-company" maxlength="40" placeholder="如：海正药业 / 某某物业公司（没有公司填：无）" autocomplete="off">
           </div>
           <div class="field">
             <label for="f-industry">所属行业（自由填写） <span class="req">*</span></label>
@@ -810,7 +814,7 @@ create policy "jobs_public_insert" on public.jobs
   <footer>
     <div class="hazard" aria-hidden="true" style="margin:0 0 20px"></div>
     <p><b style="color:var(--muted)">数据说明：</b>档案库初始为空，没有演示岗位。岗位只分有门槛与无门槛两大类，页面只显示用户实际投稿到共享数据库的真实岗位；所有人都可以免费投稿，无需账号；岗位数据不保存在访客浏览器中，所有访客读取同一份共享数据。</p>
-    <p>本页是单个 index.html 文件，可直接用安卓手机浏览器打开，也可部署到 GitHub Pages；共享数据库配置方法见上方「共享数据库配置与部署」。</p>
+    <p>本页是单个 index.html 文件，可直接用安卓手机浏览器打开，也可部署到 GitHub Pages。</p>
     <div class="f-actions">
       <button class="btn btn-sm" type="button" id="btn-download">下载本页 index.html</button>
       <button class="btn btn-sm" type="button" id="btn-refresh-2">刷新档案库</button>
@@ -1023,6 +1027,7 @@ function normalizeRow(row){
   var job = {
     id: String(row.id),
     title: row.title || "",
+    company: row.company || "",
     category: CATEGORIES.indexOf(row.category) !== -1 ? row.category : "",
     industry: row.industry || "",
     city: row.city || "",
@@ -1085,7 +1090,7 @@ function cardHTML(job){
     '<span class="score-lab">躺平指数</span></span>' +
     '<span class="card-main">' +
       '<span class="card-title">' + esc(job.title) + "</span>" +
-      '<span class="card-sub" style="display:block">' + esc(job.industry) + " · " + esc(job.city) + "</span>" +
+      '<span class="card-sub" style="display:block">' + esc((job.company ? job.company + " · " : "") + job.industry) + " · " + esc(job.city) + "</span>" +
       '<span class="meta">' +
         '<span><span class="k">工时</span> <b>' + esc(job.hours) + "</b></span>" +
         '<span><span class="k">排班</span> <b>' + esc(job.shift) + "</b></span>" +
@@ -1105,7 +1110,7 @@ function renderArchive(){
   var list = db.jobs.filter(function(j){
     if (activeCategory !== "全部" && j.category !== activeCategory) return false;
     if (activeGrade !== "全部" && (!j.grade || j.grade.name !== activeGrade)) return false;
-    if (!matchKeywords(j.title + " " + j.industry, kw)) return false;
+    if (!matchKeywords(j.title + " " + (j.company || "") + " " + j.industry, kw)) return false;
     if (!matchKeywords(j.city, city)) return false;
     return true;
   });
@@ -1138,7 +1143,7 @@ function renderRanking(){
     return '<button type="button" class="rank-row" data-open="' + esc(j.id) + '" aria-label="第 ' + (i+1) + " 名：" + esc(j.title) + '">' +
       '<span class="rank-no">' + String(i+1).padStart(2,"0") + "</span>" +
       '<span class="rank-main"><span class="rank-title">' + esc(j.title) + "</span> " + gradeBadge(j.grade) +
-      '<span class="rank-sub" style="display:block">' + esc(j.category ? j.category + "岗位 · " : "") + esc(j.industry) + " · " + esc(j.city) + " · 用户投稿</span>" +
+      '<span class="rank-sub" style="display:block">' + esc(j.category ? j.category + "岗位 · " : "") + esc((j.company ? j.company + " · " : "") + j.industry) + " · " + esc(j.city) + " · 用户投稿</span>" +
       '<span class="rank-bar"><i style="width:' + j.score + '%"></i></span></span>' +
       '<span class="rank-score">' + j.score + "</span></button>";
   }).join("");
@@ -1168,7 +1173,7 @@ function openDetail(id){
   db.jobs.forEach(function(j){ if (j.id === id) job = j; });
   if (!job) return;
   $("dlg-title").textContent = job.title;
-  $("dlg-sub").textContent = (job.category ? job.category + "岗位 · " : "") + job.industry + " · " + job.city;
+  $("dlg-sub").textContent = (job.category ? job.category + "岗位 · " : "") + (job.company ? job.company + " · " : "") + job.industry + " · " + job.city;
   var metricsHTML = QUESTIONS.map(function(q){
     var s = job.metrics[q.key];
     return '<div class="metric"><div class="metric-top"><span class="mn">' + q.name +
@@ -1186,6 +1191,7 @@ function openDetail(id){
     '<div class="badges" style="margin:0">' + categoryBadge(job.category) + '<span class="badge source">用户投稿</span>' +
     '<span class="badge">' + esc(fmtDate(job.createdAt)) + ' 收录</span></div></div>' +
     '<div class="kv">' +
+      '<div><div class="k">公司名称</div><div class="v">' + esc(job.company || "未填写") + "</div></div>" +
       '<div><div class="k">岗位类别</div><div class="v">' + esc(job.category ? job.category + "岗位" : "未标注") + "</div></div>" +
       '<div><div class="k">学历要求</div><div class="v">' + esc(job.educationReq || (job.category === "无门槛" ? "无特殊准入要求" : "未填写")) + "</div></div>" +
       '<div><div class="k">资格证要求</div><div class="v">' + esc(job.certificateReq || (job.category === "无门槛" ? "无特殊准入要求" : "未填写")) + "</div></div>" +
@@ -1391,7 +1397,7 @@ function spamProblem(allText, title, city, exp){
 
 /* ================= 全员免费投稿 ================= */
 var REQUIRED = [
-  ["f-title","岗位名称"],["f-industry","所属行业"],["f-city","所在城市"],
+  ["f-title","岗位名称"],["f-company","公司名称"],["f-industry","所属行业"],["f-city","所在城市"],
   ["f-hours","每天工作时间"],["f-shift","排班情况"],["f-income","月收入"],["f-exp","工作体验"]
 ];
 $("submit-form").addEventListener("submit", function(e){
@@ -1450,6 +1456,7 @@ $("submit-form").addEventListener("submit", function(e){
   var noReq = category === "无门槛" ? "无特殊准入要求" : "";
   var payload = {
     title: $("f-title").value.trim(),
+    company: $("f-company").value.trim(),
     category: category,
     industry: $("f-industry").value.trim(),
     city: $("f-city").value.trim(),
@@ -1469,7 +1476,7 @@ $("submit-form").addEventListener("submit", function(e){
   };
 
   var problem = spamProblem(
-    [payload.title, payload.industry, payload.city, payload.education_req,
+    [payload.title, payload.company, payload.industry, payload.city, payload.education_req,
      payload.certificate_req, payload.skill_req, payload.experience_req,
      payload.experience, payload.pros, payload.cons].join(" "),
     payload.title, payload.city, payload.experience);
